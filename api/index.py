@@ -141,7 +141,7 @@ class handler(BaseHTTPRequestHandler):
         if 'line/webhook' in check_str or 'x-line-signature' in self.headers or ('events' in payload and 'destination' in payload):
             signature = self.headers.get("X-Line-Signature", "")
             channel_secret = os.environ.get("LINE_CHANNEL_SECRET", "")
-            channel_access_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "")
+            channel_access_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN") or get_channel_access_token()
             liff_id = os.environ.get("LIFF_ID", "")
             web_url = os.environ.get("APP_URL", "https://plb-horoscope.vercel.app")
 

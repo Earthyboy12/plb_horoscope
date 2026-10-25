@@ -356,7 +356,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
     health = cats.get("health", {})
     
     lucky = horoscope.get("luckyInfo", {})
-    lucky_nums = " ".join([str(n) for n in lucky.get("numbers", [1, 5, 9])[:3]])
+    lucky_nums = " ".join([str(n) for n in (lucky.get("luckyNumbers") or lucky.get("numbers") or [1, 5, 9])[:4]])
     lucky_colors = lucky.get("colors", "ทองคำ, เหลืองมงคล")
     lucky_dirs = lucky.get("directions", "ทิศมหาราช (ตะวันออก)")
     gemstones = lucky.get("gemstones", "บุษราคัมจักรพรรดิ์")
@@ -2160,7 +2160,7 @@ def build_poster_preview_flex(web_url: str = "https://plb-horoscope.vercel.app")
 
 
 def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a specialized luxury Flex card for lucky numbers and lottery."""
+    """Build a specialized Cyber-Celestial luxury Flex card for lucky numbers and lottery."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     pb_meta = get_postback_meta(user) if user else ""
     lucky_info = horoscope.get("luckyInfo", {})
@@ -2193,23 +2193,34 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
 
     direction = lucky_info.get("luckyDirection", "ทิศใต้ (เสริมโชคลาภเงินทอง)")
     
-    # Meter bar styling
-    meter_color = "#22c55e" if fortune_score >= 80 else ("#f59e0b" if fortune_score >= 65 else "#38bdf8")
-    card_border = "#eab308" if fortune_score >= 80 else ("#ca8a04" if fortune_score >= 65 else "#64748b")
+    # Meter bar & glow styling
+    meter_color = "#10b981" if fortune_score >= 80 else ("#f59e0b" if fortune_score >= 65 else "#38bdf8")
+    card_border = "#10b981" if fortune_score >= 80 else ("#f59e0b" if fortune_score >= 65 else "#64748b")
 
-    # Astro roots list
-    astro_roots_contents = []
+    # Astro roots decode list
+    astro_roots_contents = [
+        {"type": "text", "text": "🔮 ถอดรหัสสมการดวงดาวเฉพาะบุคคล:", "size": "xxs", "color": "#a78bfa", "weight": "bold"}
+    ]
     if astro_roots:
-        astro_roots_contents.append({"type": "text", "text": "🔮 ที่มาของเลขเด่นเฉพาะดวงชะตาคุณ:", "size": "xxs", "color": "#38bdf8", "weight": "bold"})
         for r in astro_roots[:4]:
             astro_roots_contents.append({
                 "type": "text",
-                "text": f"• เลข {r.get('num')}: {r.get('title')} - {r.get('desc')}",
+                "text": f"◈ เลข {r.get('num')}: [{r.get('title')}] ➔ {r.get('desc')}",
                 "size": "xxs",
-                "color": "#e2e8f0",
+                "color": "#cbd5e1",
                 "wrap": True
             })
-    
+    else:
+        astro_roots_contents.append({
+            "type": "text",
+            "text": "◈ คำนวณตามหลักคัมภีร์สุริยยาตร์ มหาทักษา และตำแหน่งดาวจรประจำวัน",
+            "size": "xxs",
+            "color": "#cbd5e1",
+            "wrap": True
+        })
+
+    lucky_desc = lucky_info.get("luckyNumbersDesc", f"เลขเด่นประจำดวง: {nums[0]} และ {nums[1]} • เลขรองหนุนโชค: {nums[2]} และ {nums[3]}")
+
     bubble = {
         "type": "bubble",
         "size": "mega",
@@ -2223,22 +2234,47 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         "header": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#030712",
+            "backgroundColor": "#040714",
             "paddingAll": "16px",
             "contents": [
                 {
                     "type": "box",
                     "layout": "horizontal",
+                    "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": "🎰 เลขเด็ดเฉพาะดวงชะตาคุณ", "weight": "bold", "color": "#fbbf24", "size": "md", "flex": 1},
-                        {"type": "text", "text": "PLB โหราศาสตร์", "color": "#94a3b8", "size": "xxs", "align": "end"}
+                        {
+                            "type": "box",
+                            "layout": "horizontal",
+                            "backgroundColor": "#1e1b4b",
+                            "cornerRadius": "99px",
+                            "paddingStart": "8px",
+                            "paddingEnd": "8px",
+                            "paddingTop": "2px",
+                            "paddingBottom": "2px",
+                            "borderColor": "#818cf8",
+                            "borderWidth": "1px",
+                            "alignItems": "center",
+                            "contents": [
+                                {"type": "text", "text": "⚡ CYBER ORACLE 2.5", "size": "xxs", "color": "#c084fc", "weight": "bold"}
+                            ]
+                        },
+                        {"type": "text", "text": "● LIVE TRANSIT", "size": "xxs", "color": "#34d399", "weight": "bold", "align": "end", "flex": 1}
                     ]
                 },
                 {
                     "type": "text",
-                    "text": f"คำนวณตามดวงเกิด & ลาภะเฉพาะคุณ {user_name} (ลัคนา {asc_name})",
-                    "color": "#cbd5e1",
+                    "text": "🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ",
+                    "weight": "bold",
+                    "color": "#fde047",
+                    "size": "md",
+                    "margin": "sm"
+                },
+                {
+                    "type": "text",
+                    "text": f"👤 คุณ {user_name}  •  🌌 ลัคนา{asc_name}",
+                    "color": "#38bdf8",
                     "size": "xs",
+                    "weight": "bold",
                     "margin": "xs",
                     "wrap": True
                 }
@@ -2255,8 +2291,8 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#172554",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#0b1120",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "borderColor": card_border,
                     "borderWidth": "1.5px",
@@ -2266,124 +2302,136 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "layout": "horizontal",
                             "alignItems": "center",
                             "contents": [
-                                {"type": "text", "text": "🎯 ดัชนีโชคลาภเฉพาะดวงคุณ:", "size": "xxs", "color": "#fef08a", "weight": "bold", "flex": 1},
-                                {"type": "text", "text": f"{fortune_score}%", "size": "sm", "color": "#fbbf24", "weight": "bold"}
+                                {"type": "text", "text": "⚡ ดัชนีเกณฑ์โชคลาภเฉพาะดวงคุณ:", "size": "xs", "color": "#fef08a", "weight": "bold", "flex": 1},
+                                {"type": "text", "text": f"{fortune_score}%", "size": "xl", "color": "#fbbf24", "weight": "bold"}
                             ]
                         },
                         {
                             "type": "box",
                             "layout": "vertical",
-                            "backgroundColor": "#0f172a",
-                            "cornerRadius": "4px",
-                            "height": "8px",
-                            "margin": "xs",
+                            "backgroundColor": "#020617",
+                            "cornerRadius": "99px",
+                            "height": "10px",
+                            "margin": "sm",
                             "contents": [
                                 {
                                     "type": "box",
                                     "layout": "vertical",
                                     "backgroundColor": meter_color,
-                                    "cornerRadius": "4px",
+                                    "cornerRadius": "99px",
                                     "width": f"{fortune_score}%",
-                                    "height": "8px",
+                                    "height": "10px",
                                     "contents": [{"type": "filler"}]
                                 }
                             ]
                         },
-                        {"type": "text", "text": fortune_tier, "size": "xxs", "color": "#fef9c3", "weight": "bold", "margin": "xs", "wrap": True},
-                        {"type": "text", "text": fortune_desc, "size": "xxs", "color": "#cbd5e1", "wrap": True}
+                        {"type": "text", "text": f"● {fortune_tier}", "size": "xs", "color": "#fef9c3", "weight": "bold", "margin": "xs", "wrap": True},
+                        {"type": "text", "text": fortune_desc, "size": "xxs", "color": "#cbd5e1", "wrap": True, "margin": "xs"}
                     ]
                 },
-                # 2. Day Lord & Planetary Energy
+                # 2. Planetary Transit
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#0f172a",
+                    "backgroundColor": "#0a0e1a",
                     "cornerRadius": "10px",
                     "paddingAll": "10px",
-                    "borderColor": "#334155",
+                    "borderColor": "#1e293b",
                     "borderWidth": "1px",
                     "contents": [
-                        {"type": "text", "text": "🪐 ภูมิเทวดาพระเคราะห์เสวยอายุ & ดาวจร:", "size": "xxs", "color": "#93c5fd", "weight": "bold"},
+                        {"type": "text", "text": "🪐 กำลังดาวพระเคราะห์เสวยอายุจร:", "size": "xxs", "color": "#93c5fd", "weight": "bold"},
                         {"type": "text", "text": day_lord, "size": "xs", "color": "#f8fafc", "weight": "bold", "wrap": True, "margin": "xs"}
                     ]
                 },
-                # 3. 4 Personalized Lucky Numbers
+                # 3. 4 Sacred Cyber Tokens
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#1e1b4b",
-                    "cornerRadius": "14px",
+                    "backgroundColor": "#0d0826",
+                    "cornerRadius": "16px",
                     "paddingAll": "14px",
-                    "borderColor": "#ca8a04",
-                    "borderWidth": "2px",
+                    "borderColor": "#9333ea",
+                    "borderWidth": "1.5px",
                     "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": "🌟 4 เลขเด่นเฉพาะดวงชะตาคุณ 🌟", "size": "xs", "color": "#fde047", "weight": "bold"},
+                        {"type": "text", "text": "✦ 4 ตัวเลขเด่นเฉพาะดวงชะตาคุณ ✦", "size": "xs", "color": "#fde047", "weight": "bold"},
                         {
                             "type": "box",
                             "layout": "horizontal",
                             "margin": "md",
-                            "spacing": "md",
+                            "spacing": "sm",
                             "contents": [
                                 {
                                     "type": "box",
                                     "layout": "vertical",
-                                    "backgroundColor": "#d97706",
+                                    "backgroundColor": "#78350f",
                                     "cornerRadius": "12px",
-                                    "paddingAll": "8px",
-                                    "width": "48px",
-                                    "height": "48px",
+                                    "paddingAll": "6px",
+                                    "width": "52px",
+                                    "height": "58px",
                                     "alignItems": "center",
                                     "justifyContent": "center",
+                                    "borderColor": "#fbbf24",
+                                    "borderWidth": "1.5px",
                                     "contents": [
-                                        {"type": "text", "text": str(nums[0]), "size": "xxl", "color": "#030712", "weight": "bold"}
+                                        {"type": "text", "text": str(nums[0]), "size": "xxl", "color": "#fef08a", "weight": "bold"},
+                                        {"type": "text", "text": "ลาภะ", "size": "xxs", "color": "#fde68a", "weight": "bold"}
                                     ]
                                 },
                                 {
                                     "type": "box",
                                     "layout": "vertical",
-                                    "backgroundColor": "#f59e0b",
+                                    "backgroundColor": "#581c87",
                                     "cornerRadius": "12px",
-                                    "paddingAll": "8px",
-                                    "width": "48px",
-                                    "height": "48px",
+                                    "paddingAll": "6px",
+                                    "width": "52px",
+                                    "height": "58px",
                                     "alignItems": "center",
                                     "justifyContent": "center",
+                                    "borderColor": "#e879f9",
+                                    "borderWidth": "1.5px",
                                     "contents": [
-                                        {"type": "text", "text": str(nums[1]), "size": "xxl", "color": "#030712", "weight": "bold"}
+                                        {"type": "text", "text": str(nums[1]), "size": "xxl", "color": "#f5d0fe", "weight": "bold"},
+                                        {"type": "text", "text": "ศรีมงคล", "size": "xxs", "color": "#f0abfc", "weight": "bold"}
                                     ]
                                 },
                                 {
                                     "type": "box",
                                     "layout": "vertical",
-                                    "backgroundColor": "#fbbf24",
+                                    "backgroundColor": "#0e7490",
                                     "cornerRadius": "12px",
-                                    "paddingAll": "8px",
-                                    "width": "48px",
-                                    "height": "48px",
+                                    "paddingAll": "6px",
+                                    "width": "52px",
+                                    "height": "58px",
                                     "alignItems": "center",
                                     "justifyContent": "center",
+                                    "borderColor": "#38bdf8",
+                                    "borderWidth": "1.5px",
                                     "contents": [
-                                        {"type": "text", "text": str(nums[2]), "size": "xxl", "color": "#030712", "weight": "bold"}
+                                        {"type": "text", "text": str(nums[2]), "size": "xxl", "color": "#e0f2fe", "weight": "bold"},
+                                        {"type": "text", "text": "ตนุลัคน์", "size": "xxs", "color": "#bae6fd", "weight": "bold"}
                                     ]
                                 },
                                 {
                                     "type": "box",
                                     "layout": "vertical",
-                                    "backgroundColor": "#fef08a",
+                                    "backgroundColor": "#064e3b",
                                     "cornerRadius": "12px",
-                                    "paddingAll": "8px",
-                                    "width": "48px",
-                                    "height": "48px",
+                                    "paddingAll": "6px",
+                                    "width": "52px",
+                                    "height": "58px",
                                     "alignItems": "center",
                                     "justifyContent": "center",
+                                    "borderColor": "#34d399",
+                                    "borderWidth": "1.5px",
                                     "contents": [
-                                        {"type": "text", "text": str(nums[3]), "size": "xxl", "color": "#030712", "weight": "bold"}
+                                        {"type": "text", "text": str(nums[3]), "size": "xxl", "color": "#ecfdf5", "weight": "bold"},
+                                        {"type": "text", "text": "ดาวจร", "size": "xxs", "color": "#a7f3d0", "weight": "bold"}
                                     ]
                                 }
                             ]
                         },
-                        {"type": "text", "text": lucky_info.get("luckyNumbersDesc", f"เลขเด่น: {nums[0]} และ {nums[1]} • เลขรอง: {nums[2]} และ {nums[3]}"), "size": "xxs", "color": "#fef08a", "margin": "sm", "wrap": True, "align": "center"}
+                        {"type": "text", "text": lucky_desc, "size": "xxs", "color": "#fef08a", "margin": "sm", "wrap": True, "align": "center"}
                     ]
                 },
                 # 4. 2-Digits & 3-Digits
@@ -2395,56 +2443,52 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         {
                             "type": "box",
                             "layout": "vertical",
-                            "backgroundColor": "#0f172a",
-                            "cornerRadius": "10px",
+                            "backgroundColor": "#07101e",
+                            "cornerRadius": "12px",
                             "paddingAll": "10px",
                             "flex": 1,
-                            "borderColor": "#334155",
+                            "borderColor": "#0284c7",
                             "borderWidth": "1px",
                             "contents": [
-                                {"type": "text", "text": "🎯 เลขท้าย 2 ตัวเด่น", "size": "xxs", "color": "#38bdf8", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#f8fafc", "weight": "bold", "margin": "xs"}
+                                {"type": "text", "text": "🎯 2 ตัวท้ายเด่น", "size": "xxs", "color": "#38bdf8", "weight": "bold"},
+                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs"}
                             ]
                         },
                         {
                             "type": "box",
                             "layout": "vertical",
-                            "backgroundColor": "#0f172a",
-                            "cornerRadius": "10px",
+                            "backgroundColor": "#15071a",
+                            "cornerRadius": "12px",
                             "paddingAll": "10px",
                             "flex": 1,
-                            "borderColor": "#334155",
+                            "borderColor": "#db2777",
                             "borderWidth": "1px",
                             "contents": [
-                                {"type": "text", "text": "💎 เลขมงคล 3 ตัว", "size": "xxs", "color": "#ec4899", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#f8fafc", "weight": "bold", "margin": "xs"}
+                                {"type": "text", "text": "💎 3 ตัวตรง-โต๊ด", "size": "xxs", "color": "#f472b6", "weight": "bold"},
+                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs"}
                             ]
                         }
                     ]
                 },
                 # 5. Astrological Roots
-                *(
-                    [
-                        {
-                            "type": "box",
-                            "layout": "vertical",
-                            "backgroundColor": "#0b1329",
-                            "cornerRadius": "10px",
-                            "paddingAll": "10px",
-                            "borderColor": "#1e293b",
-                            "borderWidth": "1px",
-                            "spacing": "xs",
-                            "contents": astro_roots_contents
-                        }
-                    ] if astro_roots_contents else []
-                ),
+                {
+                    "type": "box",
+                    "layout": "vertical",
+                    "backgroundColor": "#050814",
+                    "cornerRadius": "12px",
+                    "paddingAll": "12px",
+                    "borderColor": "#1e293b",
+                    "borderWidth": "1px",
+                    "spacing": "xs",
+                    "contents": astro_roots_contents
+                },
                 # 6. Auspicious Time & Direction
                 {
                     "type": "box",
                     "layout": "vertical",
                     "backgroundColor": "#0f172a",
-                    "cornerRadius": "10px",
-                    "paddingAll": "10px",
+                    "cornerRadius": "12px",
+                    "paddingAll": "12px",
                     "borderColor": "#334155",
                     "borderWidth": "1px",
                     "contents": [
@@ -2472,13 +2516,13 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#1c1917",
-                    "cornerRadius": "10px",
-                    "paddingAll": "10px",
+                    "backgroundColor": "#181104",
+                    "cornerRadius": "12px",
+                    "paddingAll": "12px",
                     "borderColor": "#d97706",
                     "borderWidth": "1px",
                     "contents": [
-                        {"type": "text", "text": "💡 เคล็ดลับการเสี่ยงโชค:", "size": "xxs", "color": "#fde047", "weight": "bold"},
+                        {"type": "text", "text": "💡 เคล็ดลับดึงดูดทรัพย์:", "size": "xxs", "color": "#fde047", "weight": "bold"},
                         {"type": "text", "text": fortune_advice, "size": "xxs", "color": "#fef3c7", "wrap": True, "margin": "xs"}
                     ]
                 }
@@ -2503,7 +2547,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
-                                "label": "👕 ดูสีเสื้อมงคล",
+                                "label": "👕 สีเสื้อมงคล",
                                 "data": f"action=lucky_colors{pb_meta}" if pb_meta else "สีเสื้อมงคล",
                                 "displayText": "สีเสื้อมงคล"
                             },
@@ -2516,7 +2560,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
-                                "label": "💰 ดูดวงการเงิน",
+                                "label": "💰 ดวงการเงิน",
                                 "data": f"action=category&cat=finance{pb_meta}" if pb_meta else "การเงิน",
                                 "displayText": "การเงิน"
                             },
@@ -2548,13 +2592,25 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "color": "#1e293b",
                             "height": "sm",
                             "action": {
-                                "type": "uri",
-                                "label": "👥 แชร์เลขให้เพื่อน",
-                                "uri": "https://line.me/R/nv/recommendOA/@374xcoto"
+                                "type": "postback" if pb_meta else "message",
+                                "label": "🥠 เซียมซี 99 ใบ",
+                                "data": f"action=siamsee{pb_meta}" if pb_meta else "เซียมซี",
+                                "displayText": "เซียมซี"
                             },
                             "flex": 1
                         }
                     ]
+                },
+                {
+                    "type": "button",
+                    "style": "primary",
+                    "color": "#059669",
+                    "height": "sm",
+                    "action": {
+                        "type": "uri",
+                        "label": "🌐 เปิดดูดวงกราฟิกเต็มบนเว็บ",
+                        "uri": f"{web_url}/?tab=lottery"
+                    }
                 }
             ]
         }
@@ -2565,14 +2621,14 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
             {"type": "action", "action": {"type": "message", "label": "👕 สีเสื้อมงคล", "text": "สีเสื้อมงคล"}},
             {"type": "action", "action": {"type": "message", "label": "💰 การเงิน", "text": "การเงิน"}},
             {"type": "action", "action": {"type": "message", "label": "🌟 สรุปดวง", "text": "สรุปดวงประจำวัน"}},
-            {"type": "action", "action": {"type": "message", "label": "🔮 เลือกหมวด", "text": "เลือกหมวดอยากจะดูหมวดไหน"}},
+            {"type": "action", "action": {"type": "message", "label": "🥠 เซียมซี", "text": "เซียมซี"}},
             {"type": "action", "action": {"type": "message", "label": "📍 เปลี่ยนที่จร", "text": "เปลี่ยนสถานที่จร"}}
         ]
     }
 
     return {
         "type": "flex",
-        "altText": f"🎰 เลขเด็ด & เลขมงคลประจำวัน: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨",
+        "altText": f"🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨",
         "contents": bubble,
         "quickReply": quick_reply
     }

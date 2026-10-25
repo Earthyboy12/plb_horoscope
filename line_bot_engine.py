@@ -341,19 +341,20 @@ def parse_synastry_input_from_text(text: str, user: dict = None):
 DEFAULT_FEEDBACK_WEBHOOK = "https://script.google.com/macros/s/AKfycbwBA-NdVNPQSC_M-a_dMWinkH1-5zSADD0xxkXJkE42TYIa-fvQNGMrVoq2Yu5zJ1_-6A/exec"
 DEFAULT_CHANNEL_ID = "2011723219"
 DEFAULT_CHANNEL_SECRET = "3881fe1c9b74acd6f8f293be16692a04"
-DEFAULT_ACCESS_TOKEN = "MImmut2hIeq/gqp5f9g6v7KYnxg+hglGb/q15Lu3bTt6bEEKRQE4bji6BrwAr/8RjANH8Bed9O9W95CAe4t8/ELYqXGtxmNLQvMTtK+U0PasBLpRENWte1D6S9fCkJtRXTlWm8TN7wzuSloTNDKei49PbdgDzCFqoOLOYbqAITQ="
+DEFAULT_ACCESS_TOKEN = ""
 
-_CACHED_TOKEN = DEFAULT_ACCESS_TOKEN
-_TOKEN_EXPIRY = datetime.datetime.now() + datetime.timedelta(days=29)
+_CACHED_TOKEN = ""
+_TOKEN_EXPIRY = datetime.datetime.min
 
-def get_channel_access_token():
+def get_channel_access_token(force_refresh: bool = False) -> str:
     global _CACHED_TOKEN, _TOKEN_EXPIRY
-    env_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
-    if env_token:
-        return env_token
-    
-    if _CACHED_TOKEN and datetime.datetime.now() < _TOKEN_EXPIRY:
-        return _CACHED_TOKEN
+    if not force_refresh:
+        if _CACHED_TOKEN and datetime.datetime.now() < _TOKEN_EXPIRY:
+            return _CACHED_TOKEN
+        
+        env_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN")
+        if env_token and _CACHED_TOKEN == "":
+            return env_token
         
     channel_id = os.environ.get("LINE_CHANNEL_ID", DEFAULT_CHANNEL_ID)
     channel_secret = os.environ.get("LINE_CHANNEL_SECRET", DEFAULT_CHANNEL_SECRET)
@@ -369,15 +370,16 @@ def get_channel_access_token():
             data=data,
             headers={'Content-Type': 'application/x-www-form-urlencoded'}
         )
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             resp_data = json.loads(resp.read().decode('utf-8'))
-            _CACHED_TOKEN = resp_data.get('access_token', DEFAULT_ACCESS_TOKEN)
+            _CACHED_TOKEN = resp_data.get('access_token', '')
             expires_in = int(resp_data.get('expires_in', 2592000))
-            _TOKEN_EXPIRY = datetime.datetime.now() + datetime.timedelta(seconds=expires_in - 3600)
+            _TOKEN_EXPIRY = datetime.datetime.now() + datetime.timedelta(seconds=max(60, expires_in - 3600))
+            print(f"[LineBotEngine] Successfully refreshed OAuth access token (valid {expires_in}s)")
             return _CACHED_TOKEN
     except Exception as e:
-        print(f"Error fetching access token: {e}")
-        return _CACHED_TOKEN or DEFAULT_ACCESS_TOKEN
+        print(f"[LineBotEngine] Error fetching access token via OAuth: {e}")
+        return _CACHED_TOKEN or os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "")
 
 def verify_signature(body_bytes: bytes, signature: str, channel_secret: str = "") -> bool:
     """Verify that the webhook request came from LINE Platform."""
@@ -407,24 +409,31 @@ def reply_line_message(reply_token: str, messages: list, access_token: str = "",
             "replyToken": reply_token,
             "messages": messages
         }
-        try:
-            data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-            req = urllib.request.Request(
-                url,
-                data=data,
-                headers={
-                    "Content-Type": "application/json; charset=utf-8",
-                    "Authorization": f"Bearer {access_token}"
-                }
-            )
-            with urllib.request.urlopen(req, timeout=5) as response:
-                if response.status == 200:
-                    return True
-        except urllib.error.HTTPError as he:
-            err_body = he.read().decode('utf-8', errors='ignore')
-            print(f"[LineBotEngine] Reply failed ({he.code}): {err_body}")
-        except Exception as e:
-            print(f"[LineBotEngine] Error replying to LINE: {e}")
+        for attempt in range(2):
+            try:
+                data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+                req = urllib.request.Request(
+                    url,
+                    data=data,
+                    headers={
+                        "Content-Type": "application/json; charset=utf-8",
+                        "Authorization": f"Bearer {access_token}"
+                    }
+                )
+                with urllib.request.urlopen(req, timeout=8) as response:
+                    if response.status == 200:
+                        return True
+            except urllib.error.HTTPError as he:
+                err_body = he.read().decode('utf-8', errors='ignore')
+                print(f"[LineBotEngine] Reply failed ({he.code}): {err_body}")
+                if he.code == 401 and attempt == 0:
+                    print("[LineBotEngine] 401 Unauthorized detected! Force refreshing OAuth access token and retrying...")
+                    access_token = get_channel_access_token(force_refresh=True)
+                    continue
+                break
+            except Exception as e:
+                print(f"[LineBotEngine] Error replying to LINE: {e}")
+                break
 
     # Fallback to direct push if reply token expired, already consumed, or failed
     if not success and user_id and user_id.startswith("U"):
@@ -445,21 +454,30 @@ def push_line_message(user_id: str, messages: list, access_token: str = ""):
         "messages": messages
     }
     
-    try:
-        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-        req = urllib.request.Request(
-            url,
-            data=data,
-            headers={
-                "Content-Type": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {access_token}"
-            }
-        )
-        with urllib.request.urlopen(req, timeout=8) as response:
-            return response.status == 200
-    except Exception as e:
-        print(f"[LineBotEngine] Error pushing to LINE: {e}")
-        return False
+    for attempt in range(2):
+        try:
+            data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+            req = urllib.request.Request(
+                url,
+                data=data,
+                headers={
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Authorization": f"Bearer {access_token}"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=10) as response:
+                return response.status == 200
+        except urllib.error.HTTPError as he:
+            err_body = he.read().decode('utf-8', errors='ignore')
+            print(f"[LineBotEngine] Push failed ({he.code}): {err_body}")
+            if he.code == 401 and attempt == 0:
+                print("[LineBotEngine] 401 Unauthorized on push! Force refreshing OAuth access token and retrying...")
+                access_token = get_channel_access_token(force_refresh=True)
+                continue
+            return False
+        except Exception as e:
+            print(f"[LineBotEngine] Error pushing to LINE: {e}")
+            return False
 
 def compute_user_horoscope(user: dict, target_date: str = "") -> dict:
     """Compute astrological forecast for the given user profile."""
@@ -1353,25 +1371,30 @@ def broadcast_line_message(messages: list, access_token: str = "") -> dict:
 
     url = "https://api.line.me/v2/bot/message/broadcast"
     payload = {"messages": messages}
-    try:
-        data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
-        req = urllib.request.Request(
-            url,
-            data=data,
-            headers={
-                "Content-Type": "application/json; charset=utf-8",
-                "Authorization": f"Bearer {access_token}"
-            }
-        )
-        with urllib.request.urlopen(req, timeout=10) as response:
-            return {"success": response.status == 200, "status": response.status, "method": "broadcast"}
-    except urllib.error.HTTPError as he:
-        err_msg = he.read().decode('utf-8')
-        print(f"[LineBotEngine] Broadcast HTTPError {he.code}: {err_msg}")
-        return {"success": False, "status": he.code, "error": err_msg, "method": "broadcast"}
-    except Exception as e:
-        print(f"[LineBotEngine] Error broadcasting to LINE: {e}")
-        return {"success": False, "error": str(e), "method": "broadcast"}
+    for attempt in range(2):
+        try:
+            data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+            req = urllib.request.Request(
+                url,
+                data=data,
+                headers={
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Authorization": f"Bearer {access_token}"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=10) as response:
+                return {"success": response.status == 200, "status": response.status, "method": "broadcast"}
+        except urllib.error.HTTPError as he:
+            err_msg = he.read().decode('utf-8')
+            print(f"[LineBotEngine] Broadcast HTTPError {he.code}: {err_msg}")
+            if he.code == 401 and attempt == 0:
+                print("[LineBotEngine] 401 Unauthorized on broadcast! Force refreshing OAuth access token and retrying...")
+                access_token = get_channel_access_token(force_refresh=True)
+                continue
+            return {"success": False, "status": he.code, "error": err_msg, "method": "broadcast"}
+        except Exception as e:
+            print(f"[LineBotEngine] Error broadcasting to LINE: {e}")
+            return {"success": False, "error": str(e), "method": "broadcast"}
 
 def send_noon_reminder_broadcast(web_url: str = "https://plb-horoscope.vercel.app", channel_access_token: str = "", force: bool = False) -> dict:
     """
