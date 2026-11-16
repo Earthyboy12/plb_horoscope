@@ -457,9 +457,70 @@ def synthesize_detailed_categories(asc_sign, asc_name, moon_house_id, moon_house
         }
     }
 
+def resolve_lottery_draw_target(target_dt: datetime.date):
+    """
+    Determines the current or upcoming official Thai Government Lottery draw date (วันออกสลากกินแบ่งรัฐบาล).
+    Standard draws: 1st and 16th of each month.
+    Official GLO holiday shifts:
+      - 17 Jan (moved from 16 Jan due to Teacher's Day)
+      - 2 May (moved from 1 May due to Labour Day)
+      - 30 Dec (moved from 1 Jan New Year)
+    """
+    y, m, d = target_dt.year, target_dt.month, target_dt.day
+    THAI_FULL_MONTHS = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม']
+    THAI_SHORT_MONTHS = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+                         'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
+    WEEKDAY_NAMES = ['วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์', 'วันอาทิตย์']
+
+    if m == 1:
+        if d <= 17:
+            draw_date = datetime.date(y, 1, 17)
+        else:
+            draw_date = datetime.date(y, 2, 1)
+    elif m == 4:
+        if d <= 16:
+            draw_date = datetime.date(y, 4, 16)
+        else:
+            draw_date = datetime.date(y, 5, 2)
+    elif m == 5:
+        if d <= 2:
+            draw_date = datetime.date(y, 5, 2)
+        elif d <= 16:
+            draw_date = datetime.date(y, 5, 16)
+        else:
+            draw_date = datetime.date(y, 6, 1)
+    elif m == 12:
+        if d <= 1:
+            draw_date = datetime.date(y, 12, 1)
+        elif d <= 16:
+            draw_date = datetime.date(y, 12, 16)
+        elif d <= 30:
+            draw_date = datetime.date(y, 12, 30)
+        else:
+            draw_date = datetime.date(y + 1, 1, 17)
+    else:
+        if d <= 1:
+            draw_date = datetime.date(y, m, 1)
+        elif d <= 16:
+            draw_date = datetime.date(y, m, 16)
+        else:
+            nm = m + 1 if m < 12 else 1
+            ny = y if m < 12 else y + 1
+            draw_date = datetime.date(ny, nm, 1)
+
+    is_today_draw = (target_dt == draw_date)
+    draw_day_name = WEEKDAY_NAMES[draw_date.weekday()]
+    period_title = f"งวดประจำวันที่ {draw_date.day} {THAI_FULL_MONTHS[draw_date.month]} {draw_date.year + 543}"
+    period_short = f"งวด {draw_date.day} {THAI_SHORT_MONTHS[draw_date.month]}"
+    return draw_date, period_title, period_short, draw_day_name, is_today_draw
+
+
 def synthesize_detailed_lucky(weekday_idx, ty, tm, td, solar_times, transit_prov_name,
                               asc_sign=None, birth_dict=None, transit_by_house=None,
                               transit_planets=None, natal_planets=None):
+    from thai_astrology import calculate_planets, date_to_julian_day
+
     # Color scheme according to Mahathaksa
     color_schemes = [
         {"work": "สีเขียวมรกต", "wealth": "สีส้ม / ทองอำพัน", "love": "สีฟ้าคราม / ขาวนวล", "avoid": "สีแดงเพลิง"}, # จันทร์
@@ -493,7 +554,7 @@ def synthesize_detailed_lucky(weekday_idx, ty, tm, td, solar_times, transit_prov
     ]
     lucky_direction = directions[weekday_idx % 7]
 
-    # --- ADVANCED PERSONALIZED ASTROLOGY LUCKY ENGINE ---
+    # --- ADVANCED PERSONALIZED ASTROLOGY LUCKY & LOTTERY CYCLE ENGINE ---
     SIGN_NAMES = ["เมษ", "พฤษภ", "เมถุน", "กรกฎ", "สิงห์", "กันย์", "ตุลย์", "พิจิก", "ธนู", "มังกร", "กุมภ์", "มีน"]
     SIGN_RULERS = [3, 6, 4, 2, 1, 4, 6, 3, 5, 7, 8, 5]
     PLANET_NAMES = {
@@ -513,6 +574,10 @@ def synthesize_detailed_lucky(weekday_idx, ty, tm, td, solar_times, transit_prov
     putta_sign = (user_asc + 4) % 12    # ภพที่ 5 (ปุตตะ: ลาภผลเสี่ยงโชค)
     putta_lord = SIGN_RULERS[putta_sign]
 
+    # Target Date & Draw Target Resolution
+    check_date = datetime.date(ty, tm, td)
+    draw_date, period_title, period_short, draw_day_name, is_today_draw = resolve_lottery_draw_target(check_date)
+
     # User Birth Day & Mahathaksa (มหาทักษาประจำวันเกิด)
     b_date_str = (birth_dict or {}).get("birthDate", "1995-05-15")
     try:
@@ -520,113 +585,159 @@ def synthesize_detailed_lucky(weekday_idx, ty, tm, td, solar_times, transit_prov
         b_dt = datetime.datetime(by, bm, bd)
         b_weekday = b_dt.weekday() # 0=Mon..6=Sun
     except Exception:
+        by, bm, bd = 1995, 5, 15
         b_weekday = 0
     b_day_name = WEEKDAY_NAMES[b_weekday % 7]
 
+    # Calculate Draw Planetary Snapshot (at 14:30 when lottery is drawn)
+    draw_jd = date_to_julian_day(draw_date.year, draw_date.month, draw_date.day, 14, 30)
+    draw_planets = calculate_planets(draw_jd)
+    draw_w = draw_date.weekday()
+    draw_day_lord = [2, 3, 4, 5, 6, 7, 1][draw_w % 7]
+    draw_p_map = {p["id"]: p for p in draw_planets if p["id"] > 0}
+    draw_moon = draw_p_map.get(2, {})
+    draw_moon_ruler = SIGN_RULERS[draw_moon.get("signId", 0)]
+
+    # Current Check Date Lunar Ruler (Daily Lunar Transit)
+    if transit_planets:
+        cur_moon = next((p for p in transit_planets if p.get("id") == 2), None)
+        cur_moon_lord = SIGN_RULERS[cur_moon.get("signId", 0)] if cur_moon else draw_moon_ruler
+    else:
+        check_jd = date_to_julian_day(ty, tm, td, 9, 30)
+        chk_planets = calculate_planets(check_jd)
+        cur_moon = next((p for p in chk_planets if p.get("id") == 2), None)
+        cur_moon_lord = SIGN_RULERS[cur_moon.get("signId", 0)] if cur_moon else draw_moon_ruler
+
+    # Transit Mahathaksa for this draw period (ทักษาจรเสวยอายุประจำงวด)
     THAKSA_SEQ = [1, 2, 3, 4, 7, 5, 8, 6]
     day_to_thaksa_lord = {6: 1, 0: 2, 1: 3, 2: 4, 3: 5, 4: 6, 5: 7}
     b_lord = day_to_thaksa_lord.get(b_weekday, 2)
     b_idx = THAKSA_SEQ.index(b_lord) if b_lord in THAKSA_SEQ else 0
-    rot_thaksa = THAKSA_SEQ[b_idx:] + THAKSA_SEQ[:b_idx]
-    thaksa_sri = rot_thaksa[3]      # ภูมิที่ 4 = ศรี (สิริมงคล โชคลาภ ทรัพย์สิน)
-    thaksa_montri = rot_thaksa[6]   # ภูมิที่ 7 = มนตรี (ผู้อุปถัมภ์ เทวดารักษา)
-    thaksa_kala = rot_thaksa[7]     # ภูมิที่ 8 = กาลกิณี (อุปสรรค)
+    age = draw_date.year - by
+    sub_cycle = (draw_date.month * 2 + (1 if draw_date.day > 15 else 0))
+    transit_idx = (b_idx + (age % 8) + (sub_cycle % 8)) % 8
+    rot_transit = THAKSA_SEQ[transit_idx:] + THAKSA_SEQ[:transit_idx]
+    transit_sri = rot_transit[3]       # ภูมิศรีจรประจำงวด
+    transit_montri = rot_transit[6]    # ภูมิมนตรีจรประจำงวด
+    transit_dech = rot_transit[1]      # ภูมิเดชจร
 
-    # Dynamic day ruler numbers (กำลังดาวประจำวัน)
-    day_numbers = [
-        [2, 4, 6, 9], # Mon
-        [3, 5, 8, 9], # Tue
-        [4, 2, 5, 8], # Wed
-        [5, 1, 9, 7], # Thu
-        [6, 3, 2, 8], # Fri
-        [7, 8, 1, 9], # Sat
-        [1, 9, 5, 8]  # Sun
-    ]
-    day_nums = day_numbers[weekday_idx % 7]
+    # Map Draw Planets into Natal Houses
+    draw_house_planets = {h: [] for h in range(1, 13)}
+    for pid, p in draw_p_map.items():
+        hid = (p["signId"] - user_asc + 12) % 12 + 1
+        draw_house_planets[hid].append(pid)
 
-    # Fortune Score Analysis (ดัชนีโชคลาภรายวัน: 38% - 96%)
-    fortune_score = 65
-    transit_houses = transit_by_house or {}
-    
-    # Check 11th House (ลาภะ)
-    planets_11 = transit_houses.get(11, []) or []
-    for p in planets_11:
-        pid = p.get("planetId", -1) if isinstance(p, dict) else -1
-        if pid in (5, 6, 2, 4): # ศุภเคราะห์ให้คุณ
-            fortune_score += 12
-        elif pid == 8: # พระราหูเจ้าแห่งการเสี่ยงโชค
-            fortune_score += 15
-        elif pid in (1, 3, 7):
-            fortune_score += 5
-
-    # Check 2nd House (กดุมภะ) & 5th House (ปุตตะ)
-    planets_2 = transit_houses.get(2, []) or []
-    planets_5 = transit_houses.get(5, []) or []
-    if any(isinstance(p, dict) and p.get("planetId") in (5, 6, 2, 8) for p in planets_2):
-        fortune_score += 8
-    if any(isinstance(p, dict) and p.get("planetId") in (5, 6, 2, 8) for p in planets_5):
-        fortune_score += 8
-
-    # Day Lord synergy with User's Sri or Montri
-    today_lord_id = [2, 3, 4, 5, 6, 7, 1][weekday_idx % 7]
-    if today_lord_id == thaksa_sri:
-        fortune_score += 10
-    elif today_lord_id == thaksa_montri:
-        fortune_score += 6
-    elif today_lord_id == thaksa_kala:
-        fortune_score -= 8
-
-    # Date harmonic offset (-4 to +4)
-    harmonic = ((ty * 31 + tm * 12 + td * 7 + user_asc * 5) % 9) - 4
-    fortune_score += harmonic
-    fortune_score = max(38, min(96, fortune_score))
-
-    if fortune_score >= 82:
-        fortune_tier = "🌟 โชคลาภเปิดกว้างสูงสุด"
-        fortune_status = "high"
-        fortune_desc = "ดวงดาวแห่งโชคลาภทำมุมส่งกำลังเต็มที่ มีเกณฑ์ได้ลาภลอยหรือรางวัลใหญ่ เหมาะแก่การเสี่ยงโชคตามฤกษ์มงคล"
-        advice = "วันแห่งโชคใหญ่ ก้าวเท้าขวาออกจากบ้าน ตั้งจิตแผ่เมตตาก่อนกดซื้อสลากหรือเลือกตัวเลข"
-    elif fortune_score >= 68:
-        fortune_tier = "✨ โชคลาภโดดเด่นมีลุ้น"
-        fortune_status = "good"
-        fortune_desc = "กระแสดาวลาภะและดาวศุภเคราะห์หนุนดวงชะตา พอมีลุ้นรางวัล ควรเสี่ยงโชคตามกำลังทรัพย์ ไม่โลภเกินตัว"
-        advice = "เลือกซื้อสลากกับคนขายที่อารมณ์ดี อิ่มเอิบ หรือแผงสลากใกล้ริมน้ำ/วัดวาอาราม"
-    elif fortune_score >= 52:
-        fortune_tier = "⚖️ โชคลาภปานกลางทั่วไป"
-        fortune_status = "moderate"
-        fortune_desc = "เกณฑ์โชคลาภอยู่ในระดับปกติ ลาภผลส่วนใหญ่จะมาจากการลงมือทำงานหรือการค้าขายมากกว่าการเสี่ยงโชค"
-        advice = "หากต้องการเสี่ยงโชค ให้เน้นติดปลายนวมเบาๆ ไม่ควรทุ่มเงินก้อนใหญ่"
+    # --- SELECT 4 DYNAMIC SACRED TOKENS (เปลี่ยนใหม่ทุกงวดหวย 1/16 & ผันตามดาวจร) ---
+    # N0: Windfall / Wealth Activator in this draw
+    n0 = None
+    n0_title = ""
+    n0_desc = ""
+    if draw_house_planets[11]:
+        n0 = draw_house_planets[11][0]
+        n0_title = f"ดาวโชคลาภครองภพลาภะ ({period_short})"
+        n0_desc = f"{PLANET_NAMES.get(n0, f'ดาว {n0}')} โคจรเข้าสู่ภพลาภะโดยตรง หนุนดวงรับทรัพย์เปิดกว้างในงวดนี้"
+    elif draw_house_planets[2]:
+        n0 = draw_house_planets[2][0]
+        n0_title = f"ดาวการเงินครองภพกดุมภะ ({period_short})"
+        n0_desc = f"{PLANET_NAMES.get(n0, f'ดาว {n0}')} สถิตในภพการเงิน เสริมสภาพคล่องและลาภลอยมั่งคั่งประจำงวด"
+    elif draw_house_planets[5]:
+        n0 = draw_house_planets[5][0]
+        n0_title = f"ดาวเก็งกำไรครองภพปุตตะ ({period_short})"
+        n0_desc = f"{PLANET_NAMES.get(n0, f'ดาว {n0}')} สถิตในภพเสี่ยงโชค ให้ผลดีเยี่ยมต่อการลงทุนเก็งกำไรประจำงวด"
     else:
-        fortune_tier = "🛑 ดวงการเงินต้องรอบคอบ"
-        fortune_status = "low"
-        fortune_desc = "ดาวการเงินและลาภะมีมุมพักหรือถูกบดบัง แนะนำให้งดการเสี่ยงโชคหรือชะลอการลงทุนเก็งกำไร"
-        advice = "วันนี้ควรงดเสี่ยงโชค นำเงินไปทำบุญค่าน้ำค่าไฟวัด หรือปล่อยปลาสะเดาะเคราะห์เสริมดวงชะตาแทน"
+        n0 = labha_lord
+        n0_title = f"ดาวเจ้าเรือนลาภะจรประจำงวด ({period_short})"
+        n0_desc = f"{PLANET_NAMES.get(n0, f'ดาว {n0}')} เจ้าเรือนโชคลาภของลัคนา{asc_name} เสริมบารมีรับทรัพย์ในงวดนี้"
 
-    # Select 4 Unique Lucky Numbers
-    candidates = [labha_lord, thaksa_sri, tanu_lord, day_nums[0]]
-    backup_pool = [
-        thaksa_montri, kadumba_lord, putta_lord,
-        day_nums[1], day_nums[2], day_nums[3],
-        9, 8, 5, 2, 1, 3, 4, 6, 7
+    # N1: Period Transit Sri / Montri (ภูมิศรีมหาทักษาจรประจำงวด)
+    n1 = transit_sri if transit_sri != n0 else transit_montri
+    n1_title = f"ภูมิศรีมหาทักษาจร ({period_short})"
+    n1_desc = f"{PLANET_NAMES.get(n1, f'ดาว {n1}')} เป็นดาวศรีจรประจำช่วง มอบความเป็นสิริมงคล โชคลาภ และกระแสทรัพย์"
+
+    # N2: Cosmic Sovereign of Draw Day (องค์เทวราชวันออกสลาก & ฤกษ์ดวงดาว)
+    n2 = draw_day_lord if draw_day_lord not in (n0, n1) else draw_moon_ruler
+    if n2 in (n0, n1):
+        n2 = cur_moon_lord if cur_moon_lord not in (n0, n1) else rot_transit[1]
+    n2_title = f"ดาวพลังจักรวาลวันออกสลาก ({draw_day_name})"
+    n2_desc = f"{PLANET_NAMES.get(n2, f'ดาว {n2}')} คุมพลังประจำวันหมุนวงล้อสลากกินแบ่งรัฐบาล สถิตทำมุมส่งพลังโชคลาภ"
+
+    # N3: Catalyst Key & Shadow Wealth (ดาวเก็งกำไร / ราหู / เกตุ / พระจันทร์เสวยฤกษ์)
+    # Adds dynamic daily lunar shift when checked on different days between draws
+    daily_shift = (td * 3 + draw_date.day * 7) % 8
+    cat_pool = [8, 9, cur_moon_lord, draw_moon_ruler, 5, 1, 7, 6, 4, 3, 2]
+    cat_pool = cat_pool[daily_shift:] + cat_pool[:daily_shift]
+    n3 = next(x for x in cat_pool if x not in (n0, n1, n2))
+    if n3 == 8:
+        n3_title = f"พระราหูเจ้าแห่งโชคลาภลอย ({period_short})"
+        n3_desc = "พระราหู (๘) ทรงพลังแห่งการเก็งกำไรและโชคลาภลอย หนุนจังหวะเสี่ยงโชคให้เข้าเป้าอย่างอัศจรรย์"
+    elif n3 == 9:
+        n3_title = f"พระเกตุดาวเร้นลับบันดาลโชค ({period_short})"
+        n3_desc = "พระเกตุ (๙) สิ่งศักดิ์สิทธิ์และพลังเร้นลับเปิดช่องทางโชคใหญ่ บันดาลลาภลอยเหนือความคาดหมาย"
+    else:
+        n3_title = f"ดาวจรเสริมกำลังเสี่ยงโชค ({period_short})"
+        n3_desc = f"{PLANET_NAMES.get(n3, f'ดาว {n3}')} โคจรทำมุมตรีโกณรับกระแสสิริมงคล กระตุ้นเซนส์และการเลือกตัวเลข"
+
+    lucky_nums = [n0, n1, n2, n3]
+
+    # 5 Dynamic 2-Digit Pairs
+    two_digits = [
+        f"{n0}{n1}",
+        f"{n2}{n3}",
+        f"{n0}{n2}",
+        f"{n1}{n3}",
+        f"{n0}{n3}"
     ]
-    lucky_nums = []
-    for c in candidates + backup_pool:
-        if c not in lucky_nums:
-            lucky_nums.append(c)
-        if len(lucky_nums) == 4:
-            break
 
-    n0, n1, n2, n3 = lucky_nums[0], lucky_nums[1], lucky_nums[2], lucky_nums[3]
-    two_digits = [f"{n0}{n1}", f"{n1}{n2}", f"{n2}{n3}", f"{n0}{n3}"]
-    three_digits = [f"{n0}{n1}{n2}", f"{n1}{n2}{n3}"]
-    lucky_desc = f"เลขเด่นประจำดวง: {n0} และ {n1} • เลขรองหนุนโชค: {n2} และ {n3}"
+    # 3 Dynamic 3-Digit Triads
+    three_digits = [
+        f"{n0}{n1}{n2}",
+        f"{n1}{n2}{n3}",
+        f"{n0}{n2}{n3}"
+    ]
+
+    lucky_desc = f"เลขเด่นงวดนี้: {n0} และ {n1} • เลขรองหนุนโชค: {n2} และ {n3} ({period_short})"
 
     personal_astro_roots = [
-        {"num": n0, "title": "ดาวเจ้าเรือนลาภะ", "desc": f"{PLANET_NAMES.get(n0, f'ดาว {n0}')} ครองภพโชคลาภของลัคนา{asc_name}"},
-        {"num": n1, "title": "ภูมิศรีมหาทักษา", "desc": f"{PLANET_NAMES.get(n1, f'ดาว {n1}')} เป็นดาวมงคลแห่งทรัพย์ของคนเกิด{b_day_name}"},
-        {"num": n2, "title": "ดาวตนุลัคน์/หนุนดวง", "desc": f"{PLANET_NAMES.get(n2, f'ดาว {n2}')} เสริมบารมีและตัวตนของเจ้าชะตา"},
-        {"num": n3, "title": "ดาวจรส่งเสริมโชค", "desc": f"{PLANET_NAMES.get(n3, f'ดาว {n3}')} ทำมุมรับกระแสสิริมงคลประจำงวดนี้"}
+        {"num": n0, "title": n0_title, "desc": n0_desc},
+        {"num": n1, "title": n1_title, "desc": n1_desc},
+        {"num": n2, "title": n2_title, "desc": n2_desc},
+        {"num": n3, "title": n3_title, "desc": n3_desc}
     ]
+
+    # --- DYNAMIC FORTUNE SCORE & TIER ---
+    if is_today_draw:
+        fortune_score = 88
+        transit_houses = transit_by_house or {}
+        if transit_houses.get(11) or transit_houses.get(2) or transit_houses.get(5):
+            fortune_score += 6
+        fortune_score = min(96, fortune_score + ((td * 7 + user_asc * 3) % 5))
+        fortune_tier = f"🌟 มหาลาภเปิดกว้างสูงสุด ({period_short})"
+        fortune_status = "high"
+        fortune_desc = f"วันนี้คือวันออกสลากกินแบ่งรัฐบาล ({period_title}) ดวงดาวแห่งโชคลาภทำมุมส่งกำลังเต็มที่ จังหวะการเสี่ยงโชคโดดเด่นสูงสุด"
+        advice = "วันแห่งโชคใหญ่ ก้าวเท้าขวาออกจากบ้าน ตั้งจิตแผ่เมตตา สวดคาถาเงินล้านก่อนเลือกซื้อสลากหรือตัวเลขมงคล"
+    else:
+        fortune_score = 66
+        transit_houses = transit_by_house or {}
+        if transit_houses.get(11): fortune_score += 10
+        if transit_houses.get(2): fortune_score += 7
+        if transit_houses.get(5): fortune_score += 7
+        harmonic = ((ty * 31 + tm * 12 + td * 7 + user_asc * 5) % 9) - 4
+        fortune_score = max(55, min(92, fortune_score + harmonic))
+        if fortune_score >= 80:
+            fortune_tier = f"🌟 เกณฑ์โชคลาภเปิดกว้าง ({period_short})"
+            fortune_status = "high"
+            fortune_desc = f"กระแสโชคลาภประจำ{period_short} โดดเด่นเป็นพิเศษ ดาวศุภเคราะห์ส่งพลังหนุนดวงชะตา มีเกณฑ์ได้ลาภลอยหรือรางวัล"
+            advice = "ช่วงเวลาเปิดทรัพย์ เลือกซื้อสลากกับคนขายที่อารมณ์ดี ยิ้มแย้ม หรือแผงสลากใกล้ริมน้ำ/วัดวาอาราม"
+        elif fortune_score >= 65:
+            fortune_tier = f"✨ โชคลาภโดดเด่นมีลุ้น ({period_short})"
+            fortune_status = "good"
+            fortune_desc = f"กระแสดาวลาภะและดาวศุภเคราะห์เริ่มก่อตัวส่งพลัง เตรียมรับทรัพย์ประจำ{period_short} ควรเสี่ยงโชคตามกำลังทรัพย์"
+            advice = "เสี่ยงโชคตามกำลัง ไม่โลภเกินตัว ติดปลายนวมเบาๆ เสริมกำลังใจ"
+        else:
+            fortune_tier = f"⚖️ โชคลาภปานกลางทั่วไป ({period_short})"
+            fortune_status = "moderate"
+            fortune_desc = f"เกณฑ์โชคลาภอยู่ในเกณฑ์ปกติ เน้นเก็บออมและหมั่นทำบุญเสริมดวงชะตาล่วงหน้าก่อนวันหวยออก"
+            advice = "หมั่นทำบุญค่าน้ำค่าไฟวัด หรือปล่อยปลาสะเดาะเคราะห์ เพื่อเปิดทางให้พลังโชคลาภไหลเวียนคล่องตัว"
 
     return {
         "dailyDayLord": chant_info["lord"],
@@ -656,6 +767,10 @@ def synthesize_detailed_lucky(weekday_idx, ty, tm, td, solar_times, transit_prov
         },
         "auspiciousAmulet": chant_info["amulet"],
         "goodDeedAdvice": chant_info["goodDeed"],
-        "meditationAdvice": "ก้าวออกจากบ้านด้วยเท้าขวา สูดลมหายใจลึกๆ นึกถึงพระคุณพ่อแม่ครูบาอาจารย์และตั้งจิตแผ่เมตตาให้แก่สรรพสัตว์"
+        "meditationAdvice": "ก้าวออกจากบ้านด้วยเท้าขวา สูดลมหายใจลึกๆ นึกถึงพระคุณพ่อแม่ครูบาอาจารย์และตั้งจิตแผ่เมตตาให้แก่สรรพสัตว์",
+        "lotteryPeriodTitle": period_title,
+        "lotteryPeriodShort": period_short,
+        "lotteryDrawDate": draw_date.strftime("%Y-%m-%d"),
+        "isLotteryDay": is_today_draw,
+        "drawDayName": draw_day_name
     }
-

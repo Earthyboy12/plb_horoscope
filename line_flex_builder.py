@@ -2181,6 +2181,10 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
     fortune_advice = lucky_info.get("fortuneAdvice", "เสี่ยงโชคตามกำลังทรัพย์ ไม่โลภเกินตัว")
     astro_roots = lucky_info.get("personalAstroRoots", [])
 
+    period_title = lucky_info.get("lotteryPeriodTitle", "")
+    period_short = lucky_info.get("lotteryPeriodShort", "")
+    is_draw_day = lucky_info.get("isLotteryDay", False)
+
     ausp_time = lucky_info.get("auspiciousTime", "ช่วงเช้า 09:00 - 11:00 น. (มหัทธโนฤกษ์)")
     if "(" in ausp_time:
         time_display = ausp_time.split("(")[0].strip() + " น."
@@ -2213,13 +2217,22 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
     else:
         astro_roots_contents.append({
             "type": "text",
-            "text": "◈ คำนวณตามหลักคัมภีร์สุริยยาตร์ มหาทักษา และตำแหน่งดาวจรประจำวัน",
+            "text": "◈ คำนวณตามหลักคัมภีร์สุริยยาตร์ มหาทักษา และตำแหน่งดาวจรประจำงวด",
             "size": "xxs",
             "color": "#cbd5e1",
             "wrap": True
         })
 
-    lucky_desc = lucky_info.get("luckyNumbersDesc", f"เลขเด่นประจำดวง: {nums[0]} และ {nums[1]} • เลขรองหนุนโชค: {nums[2]} และ {nums[3]}")
+    lucky_desc = lucky_info.get("luckyNumbersDesc", f"เลขเด่นงวดนี้: {nums[0]} และ {nums[1]} • เลขรองหนุนโชค: {nums[2]} และ {nums[3]}")
+
+    # Badges & Headers
+    badge_label = f"⚡ CYBER ORACLE • {period_short}" if period_short else "⚡ CYBER ORACLE 2.5"
+    status_label = "● 🎯 วันหวยออกวันนี้!" if is_draw_day else "● LIVE TRANSIT"
+    status_color = "#f43f5e" if is_draw_day else "#34d399"
+    card_title = f"🎰 รหัสลับดวงดาว {period_short}" if period_short else "🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ"
+    sub_title_text = f"👤 คุณ {user_name}  •  🌌 ลัคนา{asc_name}"
+    if period_title:
+        sub_title_text += f"\n🎯 {period_title}"
 
     bubble = {
         "type": "bubble",
@@ -2255,15 +2268,15 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "borderWidth": "1px",
                             "alignItems": "center",
                             "contents": [
-                                {"type": "text", "text": "⚡ CYBER ORACLE 2.5", "size": "xxs", "color": "#c084fc", "weight": "bold"}
+                                {"type": "text", "text": badge_label, "size": "xxs", "color": "#c084fc", "weight": "bold"}
                             ]
                         },
-                        {"type": "text", "text": "● LIVE TRANSIT", "size": "xxs", "color": "#34d399", "weight": "bold", "align": "end", "flex": 1}
+                        {"type": "text", "text": status_label, "size": "xxs", "color": status_color, "weight": "bold", "align": "end", "flex": 1}
                     ]
                 },
                 {
                     "type": "text",
-                    "text": "🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ",
+                    "text": card_title,
                     "weight": "bold",
                     "color": "#fde047",
                     "size": "md",
@@ -2271,7 +2284,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                 },
                 {
                     "type": "text",
-                    "text": f"👤 คุณ {user_name}  •  🌌 ลัคนา{asc_name}",
+                    "text": sub_title_text,
                     "color": "#38bdf8",
                     "size": "xs",
                     "weight": "bold",
@@ -2302,7 +2315,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "layout": "horizontal",
                             "alignItems": "center",
                             "contents": [
-                                {"type": "text", "text": "⚡ ดัชนีเกณฑ์โชคลาภเฉพาะดวงคุณ:", "size": "xs", "color": "#fef08a", "weight": "bold", "flex": 1},
+                                {"type": "text", "text": f"⚡ ดัชนีโชคลาภ ({period_short}):" if period_short else "⚡ ดัชนีเกณฑ์โชคลาภเฉพาะดวงคุณ:", "size": "xs", "color": "#fef08a", "weight": "bold", "flex": 1},
                                 {"type": "text", "text": f"{fortune_score}%", "size": "xl", "color": "#fbbf24", "weight": "bold"}
                             ]
                         },
@@ -2339,7 +2352,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                     "borderColor": "#1e293b",
                     "borderWidth": "1px",
                     "contents": [
-                        {"type": "text", "text": "🪐 กำลังดาวพระเคราะห์เสวยอายุจร:", "size": "xxs", "color": "#93c5fd", "weight": "bold"},
+                        {"type": "text", "text": "🪐 กำลังดาวพระเคราะห์เสวยอายุ & ดาวจรประจำงวด:", "size": "xxs", "color": "#93c5fd", "weight": "bold"},
                         {"type": "text", "text": day_lord, "size": "xs", "color": "#f8fafc", "weight": "bold", "wrap": True, "margin": "xs"}
                     ]
                 },
@@ -2354,7 +2367,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                     "borderWidth": "1.5px",
                     "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": "✦ 4 ตัวเลขเด่นเฉพาะดวงชะตาคุณ ✦", "size": "xs", "color": "#fde047", "weight": "bold"},
+                        {"type": "text", "text": f"✦ 4 ตัวเลขเด่นเฉพาะดวงชะตาคุณ ({period_short}) ✦" if period_short else "✦ 4 ตัวเลขเด่นเฉพาะดวงชะตาคุณ ✦", "size": "xs", "color": "#fde047", "weight": "bold"},
                         {
                             "type": "box",
                             "layout": "horizontal",
@@ -2375,7 +2388,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                                     "borderWidth": "1.5px",
                                     "contents": [
                                         {"type": "text", "text": str(nums[0]), "size": "xxl", "color": "#fef08a", "weight": "bold"},
-                                        {"type": "text", "text": "ลาภะ", "size": "xxs", "color": "#fde68a", "weight": "bold"}
+                                        {"type": "text", "text": "ลาภะจร", "size": "xxs", "color": "#fde68a", "weight": "bold"}
                                     ]
                                 },
                                 {
@@ -2392,7 +2405,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                                     "borderWidth": "1.5px",
                                     "contents": [
                                         {"type": "text", "text": str(nums[1]), "size": "xxl", "color": "#f5d0fe", "weight": "bold"},
-                                        {"type": "text", "text": "ศรีมงคล", "size": "xxs", "color": "#f0abfc", "weight": "bold"}
+                                        {"type": "text", "text": "ศรีงวดนี้", "size": "xxs", "color": "#f0abfc", "weight": "bold"}
                                     ]
                                 },
                                 {
@@ -2409,7 +2422,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                                     "borderWidth": "1.5px",
                                     "contents": [
                                         {"type": "text", "text": str(nums[2]), "size": "xxl", "color": "#e0f2fe", "weight": "bold"},
-                                        {"type": "text", "text": "ตนุลัคน์", "size": "xxs", "color": "#bae6fd", "weight": "bold"}
+                                        {"type": "text", "text": "วันหวย", "size": "xxs", "color": "#bae6fd", "weight": "bold"}
                                     ]
                                 },
                                 {
@@ -2426,7 +2439,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                                     "borderWidth": "1.5px",
                                     "contents": [
                                         {"type": "text", "text": str(nums[3]), "size": "xxl", "color": "#ecfdf5", "weight": "bold"},
-                                        {"type": "text", "text": "ดาวจร", "size": "xxs", "color": "#a7f3d0", "weight": "bold"}
+                                        {"type": "text", "text": "เร้นลับ", "size": "xxs", "color": "#a7f3d0", "weight": "bold"}
                                     ]
                                 }
                             ]
@@ -2451,7 +2464,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "borderWidth": "1px",
                             "contents": [
                                 {"type": "text", "text": "🎯 2 ตัวท้ายเด่น", "size": "xxs", "color": "#38bdf8", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs"}
+                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs", "wrap": True}
                             ]
                         },
                         {
@@ -2465,7 +2478,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "borderWidth": "1px",
                             "contents": [
                                 {"type": "text", "text": "💎 3 ตัวตรง-โต๊ด", "size": "xxs", "color": "#f472b6", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs"}
+                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs", "wrap": True}
                             ]
                         }
                     ]
@@ -2626,9 +2639,11 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         ]
     }
 
+    alt_text_str = f"🎰 รหัสลับดวงดาว {period_short}: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨" if period_short else f"🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨"
+
     return {
         "type": "flex",
-        "altText": f"🎰 รหัสลับดวงดาว & เลขเด็ดเฉพาะคุณ: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨",
+        "altText": alt_text_str,
         "contents": bubble,
         "quickReply": quick_reply
     }
