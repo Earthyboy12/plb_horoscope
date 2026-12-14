@@ -1014,12 +1014,12 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
             return
 
         # Check Category selection menu (Button 2 in Rich Menu)
-        if any(k in text for k in ["เลือกหมวด", "หมวดหมู่", "หมวด", "2"]):
+        if any(k in text_lower for k in ["เลือกหมวด", "หมวดหมู่", "หมวดอื่น", "หมวด", "เมนู", "menu", "2"]):
             reply([build_category_menu_flex(web_url, user=user)])
             return
 
         # Main Daily Horoscope Summary (Button 1)
-        if any(k in text for k in ["สรุปดวง", "ดวงวันนี้", "ดวงประจำวัน", "1"]):
+        if any(k in text_lower for k in ["สรุปดวง", "ดูดวงรายวัน", "ดวงรายวัน", "ดูดวงวันนี้", "ดวงวันนี้", "ดวงประจำวัน", "ดูดวง", "1"]):
             if not is_registered:
                 prompt_registration()
                 return
@@ -1037,11 +1037,11 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
                 "text": "🙏 ขอบพระคุณสำหรับข้อคิดเห็นและคำแนะนำครับ แม่หมอบันทึกข้อมูลเรียบร้อยแล้วครับ ✨",
                 "quickReply": {
                     "items": [
-                        {"type": "action", "action": {"type": "message", "label": "🎰 ขอเลขเด็ด", "text": "ขอเลขเด็ด"}},
+                        {"type": "action", "action": {"type": "message", "label": "🌟 ดูดวงรายวัน", "text": "สรุปดวงประจำวัน"}},
                         {"type": "action", "action": {"type": "message", "label": "👕 สีเสื้อมงคล", "text": "สีเสื้อมงคล"}},
-                        {"type": "action", "action": {"type": "message", "label": "🌟 สรุปดวงวันนี้", "text": "สรุปดวงวันนี้"}},
-                        {"type": "action", "action": {"type": "message", "label": "📊 สถิติดวง & กิมมิก", "text": "สถิติ"}},
-                        {"type": "action", "action": {"type": "message", "label": "🔮 เลือกหมวดดูดวง", "text": "เลือกหมวดอยากจะดูหมวดไหน"}},
+                        {"type": "action", "action": {"type": "message", "label": "🎰 ขอเลขเด็ด", "text": "ขอเลขเด็ด"}},
+                        {"type": "action", "action": {"type": "message", "label": "🔮 หมวดอื่น ๆ", "text": "เลือกหมวดอยากจะดูหมวดไหน"}},
+                        {"type": "action", "action": {"type": "message", "label": "🥠 เซียมซี 99 ใบ", "text": "เซียมซี"}},
                         {"type": "action", "action": {"type": "message", "label": "📍 เปลี่ยนสถานที่จร", "text": "เปลี่ยนสถานที่จร"}}
                     ]
                 }

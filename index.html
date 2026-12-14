@@ -48,19 +48,16 @@
       overflow-x: hidden;
     }
 
-    /* Cosmic Astrology Deep Sky Background */
+    /* Calm, Eye-Friendly Midnight Sky Background */
     .astrology-bg {
-      background: 
-        radial-gradient(circle at 20% 15%, rgba(245, 158, 11, 0.15) 0%, transparent 45%),
-        radial-gradient(circle at 80% 25%, rgba(139, 92, 246, 0.18) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(30, 27, 75, 0.5) 0%, transparent 70%),
-        radial-gradient(circle at 10% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(236, 72, 153, 0.10) 0%, transparent 40%),
-        #030611;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(99, 102, 241, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 35% at 85% 15%, rgba(245, 158, 11, 0.07) 0%, transparent 60%),
+        #070b14;
       position: relative;
     }
 
-    /* Star dust layer */
+    /* Subtle calm stardust (static, non-distracting) */
     .stars-layer {
       position: fixed;
       top: 0;
@@ -68,192 +65,49 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      background-image: 
-        radial-gradient(1.5px 1.5px at 40px 60px, rgba(253, 224, 71, 0.8), transparent),
-        radial-gradient(1px 1px at 120px 180px, rgba(255, 255, 255, 0.9), transparent),
-        radial-gradient(1.5px 1.5px at 280px 90px, rgba(245, 158, 11, 0.7), transparent),
-        radial-gradient(2px 2px at 450px 220px, rgba(255, 255, 255, 0.85), transparent),
-        radial-gradient(1px 1px at 600px 140px, rgba(192, 132, 252, 0.8), transparent),
-        radial-gradient(2px 2px at 750px 300px, rgba(253, 224, 71, 0.7), transparent),
-        radial-gradient(1.5px 1.5px at 900px 80px, rgba(255, 255, 255, 0.9), transparent),
-        radial-gradient(1px 1px at 1050px 240px, rgba(245, 158, 11, 0.75), transparent),
-        radial-gradient(1.5px 1.5px at 1200px 160px, rgba(255, 255, 255, 0.85), transparent);
-      background-size: 550px 550px;
-      opacity: 0.75;
-      animation: twinkle 8s ease-in-out infinite alternate;
+      background-image:
+        radial-gradient(1px 1px at 60px 80px, rgba(255, 255, 255, 0.45), transparent),
+        radial-gradient(1px 1px at 220px 180px, rgba(253, 224, 71, 0.35), transparent),
+        radial-gradient(1.5px 1.5px at 420px 110px, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1px 1px at 680px 240px, rgba(192, 132, 252, 0.3), transparent),
+        radial-gradient(1px 1px at 920px 130px, rgba(255, 255, 255, 0.35), transparent);
+      background-size: 650px 650px;
+      opacity: 0.3;
       z-index: 0;
     }
 
-    @keyframes twinkle {
-      0% { opacity: 0.55; transform: scale(1); }
-      50% { opacity: 0.90; transform: scale(1.01); }
-      100% { opacity: 0.60; transform: scale(1); }
-    }
-
-    /* Periodic Shooting Stars / Meteor Streaks */
-    .meteor-container {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .meteor {
-      position: absolute;
-      width: 160px;
-      height: 2px;
-      background: linear-gradient(90deg, #ffffff, rgba(254, 240, 138, 0.9), rgba(245, 158, 11, 0.3), transparent);
-      border-radius: 9999px;
-      filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.8));
-      opacity: 0;
-      transform: rotate(-35deg);
-    }
-
-    .meteor::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.95), 0 0 18px 5px rgba(245, 158, 11, 0.6);
-    }
-
-    @keyframes meteor-streak {
-      0% {
-        opacity: 0;
-        transform: rotate(-35deg) translateX(0) translateY(0);
-      }
-      4% {
-        opacity: 1;
-      }
-      15% {
-        opacity: 1;
-        transform: rotate(-35deg) translateX(-480px) translateY(336px);
-      }
-      20% {
-        opacity: 0;
-        transform: rotate(-35deg) translateX(-600px) translateY(420px);
-      }
-      100% {
-        opacity: 0;
-        transform: rotate(-35deg) translateX(-600px) translateY(420px);
-      }
-    }
-
-    .meteor-1 {
-      top: 6%;
-      right: 12%;
-      animation: meteor-streak 8s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 0s;
-    }
-    .meteor-2 {
-      top: 18%;
-      right: 32%;
-      animation: meteor-streak 12s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 3.5s;
-    }
-    .meteor-3 {
-      top: 4%;
-      right: 60%;
-      animation: meteor-streak 10s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 6.8s;
-    }
-    .meteor-4 {
-      top: 32%;
-      right: 15%;
-      animation: meteor-streak 14s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 1.5s;
-    }
-    .meteor-5 {
-      top: 12%;
-      right: 78%;
-      animation: meteor-streak 11s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 5.2s;
-    }
-    .meteor-6 {
-      top: 44%;
-      right: 42%;
-      animation: meteor-streak 15s cubic-bezier(0.25, 0.1, 0.25, 1) infinite 9.6s;
-    }
-
-    /* Slow spinning celestial astrolabe */
-    @keyframes spin-slow {
-      from { transform: translate(-50%, -50%) rotate(0deg); }
-      to { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-
+    /* Hide visual clutter overlays for comfortable reading */
+    .meteor-container,
     .astrolabe-wheel {
-      position: fixed;
-      top: 35%;
-      left: 50%;
-      width: 900px;
-      height: 900px;
-      pointer-events: none;
-      animation: spin-slow 200s linear infinite;
-      opacity: 0.10;
-      filter: drop-shadow(0 0 15px rgba(245, 158, 11, 0.2));
-      z-index: 0;
+      display: none !important;
     }
 
-    /* Pointing down hand animation for category navigation */
-    @keyframes point-bounce-y {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(5px) scale(1.15); }
+    /* Hide scrollbar cleanly */
+    .scrollbar-none::-webkit-scrollbar { display: none; }
+    .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Smooth gentle transitions */
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .animate-point-y {
-      display: inline-block;
-      animation: point-bounce-y 0.75s ease-in-out infinite;
+    .animate-fade-in {
+      animation: fade-in-up 0.25s ease-out both;
     }
 
-    /* Golden glowing beacon aura */
-    @keyframes golden-glow {
-      0%, 100% {
-        box-shadow: 0 0 15px rgba(245, 158, 11, 0.5), 0 0 30px rgba(251, 191, 36, 0.25);
+    /* Subtle hover & active states for Top 3 cards */
+    .top3-card {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top3-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Mobile bottom dock safe padding */
+    @media (max-width: 639px) {
+      body {
+        padding-bottom: 76px;
       }
-      50% {
-        box-shadow: 0 0 25px rgba(245, 158, 11, 0.85), 0 0 45px rgba(251, 191, 36, 0.5);
-      }
-    }
-    .animate-golden-glow {
-      animation: golden-glow 2s ease-in-out infinite;
-    }
-
-    /* Cute Polar Bear Mascot & Menu Animations */
-    @keyframes mascot-float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(2.5deg); }
-    }
-    .animate-float-mascot {
-      animation: mascot-float 3.2s ease-in-out infinite;
-    }
-    @keyframes mascot-wiggle {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-14deg) scale(1.18); }
-      40% { transform: rotate(14deg) scale(1.18); }
-      60% { transform: rotate(-8deg) scale(1.1); }
-      80% { transform: rotate(8deg) scale(1.05); }
-    }
-    .animate-wiggle {
-      animation: mascot-wiggle 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-    @keyframes shimmer-sweep {
-      0% { transform: translateX(-160%) skewX(-25deg); }
-      100% { transform: translateX(260%) skewX(-25deg); }
-    }
-    .shimmer-active {
-      position: relative;
-      overflow: hidden;
-    }
-    .shimmer-active::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; width: 60%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-      animation: shimmer-sweep 2.8s infinite;
-      pointer-events: none;
     }
   </style>
 </head>
@@ -313,422 +167,288 @@
     <text x="295" y="145" text-anchor="middle" fill="#F59E0B" font-size="36" font-family="sans-serif">♓</text>
   </svg>
 
-  <!-- Header Navbar -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-[#070b1a]/95 border-b border-amber-500/25 px-3.5 sm:px-4 py-2.5 sm:py-3 shadow-xl">
-    <div class="max-w-6xl mx-auto flex items-center justify-between relative z-10">
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <div class="relative flex items-center">
-          <img src="/logo.jpg" alt="Earth PLB Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover border-2 border-amber-400 shadow-xl shadow-amber-500/30 ring-2 ring-amber-500/20 transition-transform hover:scale-105">
-        </div>
+  <!-- Clean Minimal Header Navbar -->
+  <header class="sticky top-0 z-40 backdrop-blur-lg bg-[#070b14]/90 border-b border-slate-800/80 px-3.5 sm:px-5 py-2.5 sm:py-3">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2 relative z-10">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="setCategoryTab('all')">
+        <img src="/logo.jpg" alt="PLB โหราศาสตร์" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover border border-amber-400/60 shadow-sm">
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-black bg-gradient-to-r from-amber-100 via-amber-300 to-yellow-500 bg-clip-text text-transparent tracking-wide">
+            <h1 class="text-base sm:text-lg font-bold text-white tracking-tight">
               PLB โหราศาสตร์
             </h1>
-            <span id="headerMethodBadge" class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-semibold shadow-sm">
-              สุริยยาตร์ (อันโตนาทีสามัญ)
+            <span id="headerMethodBadge" class="hidden md:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 font-medium">
+              สุริยยาตร์
             </span>
           </div>
-          <p class="text-xs text-slate-300 hidden sm:block mt-0.5">
-            พยากรณ์รายวันตามหลักคัมภีร์โหราศาสตร์ไทย • คำนวณตัดเวลาท้องถิ่นจริงระดับเขต (LMT) ตามมาตรฐานโหราศาสตร์ไทย
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            ดูดวงรายวัน • สีเสื้อมงคล • เลขเด็ดเฉพาะดวง
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="toggleAstroModal(true)" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition-all shadow-md active:scale-95">
-          <span>☸</span>
-          <span>ตรวจพิกัดดาว</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleBirthForm()" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-amber-200 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 rounded-xl transition-all active:scale-95">
+          <span>✏️</span>
+          <span id="btnEditLabel">ข้อมูลเกิด</span>
         </button>
-        <button onclick="toggleSiamseeModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition-all shadow-md active:scale-95">
-          <span>🥠</span>
-          <span>เซียมซี</span>
+        <button onclick="toggleShareModal(true)" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-slate-200 bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-xl transition-all active:scale-95">
+          <span>📤</span>
+          <span class="hidden sm:inline">แชร์</span>
         </button>
-        <button onclick="toggleWallpapersModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 rounded-xl transition-all shadow-md active:scale-95">
-          <span>🎁</span>
-          <span>วอลเปเปอร์</span>
-        </button>
-        <button onclick="toggleExportModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold text-pink-300 bg-pink-500/10 hover:bg-pink-500/20 border border-pink-500/30 rounded-xl transition-all shadow-md active:scale-95">
-          <span>📸</span>
-          <span>ลง Story</span>
-        </button>
-        <button onclick="toggleShareModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded-xl transition-all shadow-md active:scale-95 hover:border-emerald-400">
-          <span>👥</span>
-          <span>ชวนเพื่อน</span>
-        </button>
-
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-grow max-w-6xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-5 relative z-10">
+  <!-- Main Content (Clean, Centered max-w-4xl for Easy Reading) -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-4 sm:space-y-5 relative z-10">
 
-    <!-- Gamified Astro XP & Level Progress Card (Stored 100% in Device Local Memory) -->
-    <div id="astroXpCard" class="bg-gradient-to-r from-slate-900/95 via-indigo-950/80 to-slate-900/95 border-2 border-amber-500/35 hover:border-amber-400/60 rounded-3xl p-4 sm:p-5 shadow-2xl backdrop-blur-md transition-all animate-fade-in relative overflow-hidden">
-      <!-- Glow ambient background -->
-      <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-        <!-- Rank Icon & Badges -->
-        <div class="flex items-center gap-3.5">
-          <div id="xpTierIcon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500/25 to-yellow-600/10 border-2 border-amber-400/50 flex items-center justify-center text-2xl shadow-lg ring-2 ring-amber-400/20 animate-pulse-gentle">
-            🌱
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="xpRankTitle" class="text-base sm:text-lg font-black text-amber-300 drop-shadow">ผู้เริ่มต้นสู่ดวงดาว</span>
-              <span id="xpTierBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold">ระดับ 1</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold flex items-center gap-1">
-                <span>🔒</span> บันทึกในเครื่อง 100%
-              </span>
-            </div>
-            <div class="text-xs text-slate-300 flex items-center gap-2 mt-1 flex-wrap">
-              <span id="xpStreakBadge" class="text-amber-400 font-bold flex items-center gap-1">🔥 วันที่ 1 ติด</span>
-              <span>•</span>
-              <span id="xpVisitBadge" class="text-sky-300 font-semibold flex items-center gap-1">👁️ เข้าชม 1 ครั้ง</span>
-              <span>•</span>
-              <span id="xpPerkBrief" class="text-slate-400 text-[11px] hidden sm:inline">สะสมแต้มวาสนาผ่านการใช้งานจริง</span>
-            </div>
-          </div>
+    <!-- Compact Profile & Date Bar -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-slate-900/70 border border-slate-800/80 rounded-2xl px-3.5 py-2.5">
+      <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+          <span id="activeUserBadge" class="text-xs sm:text-sm text-slate-200 font-medium truncate">กำลังโหลดข้อมูลดวงชะตา...</span>
         </div>
+        <button onclick="toggleXpModal(true)" class="sm:hidden text-[11px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300 font-semibold flex-shrink-0">
+          🏆 เลเวล
+        </button>
+      </div>
 
-        <!-- Action / Details Button -->
-        <div class="flex items-center gap-2 self-start sm:self-center">
-          <button onclick="toggleXpModal(true)" class="px-3.5 py-2 text-xs font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 rounded-xl transition-all active:scale-95 flex items-center gap-1.5 shadow-md hover:border-amber-400">
-            <span>📜</span>
-            <span>คู่มือเลเวล & วิธีรับแต้ม</span>
+      <!-- Clean Date Switcher -->
+      <div class="flex items-center gap-1.5 justify-between sm:justify-end">
+        <div class="flex items-center gap-1">
+          <button onclick="shiftDate(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-all active:scale-95">
+            ◀ เมื่อวาน
+          </button>
+          <button onclick="setToday()" id="btnToday" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs transition-all active:scale-95">
+            วันนี้
+          </button>
+          <button onclick="shiftDate(1)" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-medium transition-all active:scale-95">
+            พรุ่งนี้ ▶
           </button>
         </div>
-      </div>
-
-      <!-- XP Progress Bar -->
-      <div class="mt-3.5 pt-3 border-t border-slate-800/80 relative z-10">
-        <div class="flex items-center justify-between text-xs font-medium mb-1.5">
-          <span class="text-slate-300 flex items-center gap-1.5">
-            <span class="text-amber-400">⚡ แต้มวาสนาสะสม:</span>
-            <strong id="xpCurrentText" class="text-amber-300 font-black text-sm">0</strong>
-            <span class="text-slate-400">/</span>
-            <span id="xpNextTierText" class="text-slate-400 font-medium">50 XP</span>
-          </span>
-          <span id="xpPercentText" class="text-amber-400 font-bold text-xs">0% สู่ระดับถัดไป</span>
-        </div>
-        <div class="w-full h-3 bg-slate-950/90 rounded-full overflow-hidden border border-slate-700/60 p-0.5 shadow-inner">
-          <div id="xpProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 rounded-full transition-all duration-700 shadow-[0_0_15px_rgba(245,158,11,0.6)]" style="width: 5%;"></div>
-        </div>
+        <input type="date" id="inputCustomDate" onchange="onCustomDateChange(this.value)" class="bg-slate-950/90 border border-slate-700/80 rounded-lg px-2 py-1 text-xs text-slate-200 outline-none focus:border-amber-400">
       </div>
     </div>
 
-    <!-- Top Action Bar: Edit Birth Info + Date Navigation -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2">
-        <button onclick="toggleBirthForm()" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold transition-all shadow-lg active:scale-95">
-          <span>✏️</span>
-          <span id="btnEditLabel">แก้ไขข้อมูลเกิด / จังหวัด</span>
-        </button>
-        <span id="activeUserBadge" class="text-xs sm:text-sm text-slate-200 font-medium"></span>
-      </div>
-
-      <!-- Quick Date Selector -->
-      <div class="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-end">
-        <button onclick="shiftDate(-1)" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-          ◀ เมื่อวาน
-        </button>
-        <button onclick="setToday()" id="btnToday" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-amber-500 text-slate-950 font-black border border-amber-400 text-xs sm:text-sm shadow-lg shadow-amber-500/25 transition-all active:scale-95">
-          วันนี้
-        </button>
-        <button onclick="shiftDate(1)" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-          พรุ่งนี้ ▶
-        </button>
-        <input type="date" id="inputCustomDate" onchange="onCustomDateChange(this.value)" class="bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-100 outline-none focus:border-amber-400">
-      </div>
-    </div>
-
-    <!-- Collapsible Birth Form with 77 Provinces & District Selection (Natal & Transit Locations) -->
-    <div id="birthFormContainer" class="bg-slate-900/95 border border-amber-500/40 rounded-3xl p-5 sm:p-7 backdrop-blur-md shadow-2xl transition-all">
+    <!-- Collapsible Birth Form (Hidden by default so page is clean immediately!) -->
+    <div id="birthFormContainer" class="hidden bg-slate-900/95 border border-slate-700 rounded-2xl p-4 sm:p-6 shadow-xl transition-all animate-fade-in">
       <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <span>✨</span> ระบุวันเวลาเกิดและสถานที่ (ลัคนาเดิม & สถานที่จรปัจจุบัน)
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span>✏️</span> ตั้งค่าวันเวลาเกิดและจังหวัด
           </h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            ระบบคำนวณตัดเวลาท้องถิ่นจริง (LMT) ระดับเขต และคำนวณเวลาอาทิตย์อุทัย/ฤกษ์มงคลตามสถานที่จรจริง
+          <p class="text-xs text-slate-400 mt-0.5">
+            ข้อมูลถูกเก็บไว้ในเครื่องของคุณ 100% เพื่อคำนวณลัคนาราศีที่แม่นยำ 🔒
           </p>
         </div>
-        <span class="text-xs sm:text-sm text-amber-400 font-bold hidden sm:inline">
-          *มาตรฐานโหราศาสตร์ไทย
-        </span>
+        <button onclick="toggleBirthForm()" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 text-sm">✕</button>
       </div>
 
-      <!-- Privacy Guarantee Notice (เห็นชัดเจน ปลอดภัย 100% สบายใจได้) -->
-      <div class="mb-5 p-3.5 sm:p-4 bg-emerald-950/60 border-2 border-emerald-500/60 rounded-2xl flex items-start gap-3 shadow-xl">
-        <div class="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/60 flex items-center justify-center flex-shrink-0 text-emerald-300 text-lg mt-0.5">
-          🛡️
-        </div>
-        <div class="text-left text-xs sm:text-sm min-w-0">
-          <div class="font-black text-emerald-300 flex items-center gap-2 mb-1 flex-wrap">
-            <span class="text-sm sm:text-base">คำยืนยันความปลอดภัย & นโยบายความเป็นส่วนตัว</span>
-            <span class="text-[10px] sm:text-xs px-2.5 py-0.5 bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 rounded-full font-bold">100% ปลอดภัย ไม่ต้องกังวล</span>
-          </div>
-          <p class="text-slate-200 leading-relaxed text-xs sm:text-sm">
-            <strong class="text-emerald-300 font-bold">เจ้าของแอปไม่ได้บันทึกหรือดักเก็บข้อมูลส่วนตัวใด ๆ ของคุณทั้งสิ้น</strong> ข้อมูลวันเดือนปีเกิด เวลาเกิด และสถานที่ ถูกประมวลผลคำนวณสมผุสดาวและจัดเก็บบนอุปกรณ์ของคุณเอง (Local Storage ใน Browser) เท่านั้น เพื่อความสะดวกในการเปิดดูครั้งต่อไป สบายใจและมั่นใจในความปลอดภัยได้เต็มที่ครับ 🔒✨
-          </p>
-        </div>
-      </div>
-
-      <!-- Section 1: ข้อมูลกำเนิด (Natal Chart) -->
-      <div class="mb-5">
-        <h3 class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <span>📍</span> 1. ข้อมูลกำเนิดและสถานที่เกิด (ดวงเดิม / ลัคนาเกิด)
-        </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-          <!-- Name -->
+      <!-- Section 1: ข้อมูลกำเนิด -->
+      <div class="mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">ชื่อ / นามสมมุติ</label>
-            <input type="text" id="inputName" value="คุณดวงดี" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
+            <label class="block text-xs font-medium text-slate-300 mb-1">ชื่อ / ชื่อเล่น</label>
+            <input type="text" id="inputName" value="คุณดวงดี" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
           </div>
-
-          <!-- Birth Date -->
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">วันเดือนปีเกิด (ค.ศ.)</label>
-            <input type="date" id="inputBirthDate" value="1995-05-15" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
+            <label class="block text-xs font-medium text-slate-300 mb-1">วันเดือนปีเกิด (ค.ศ.)</label>
+            <input type="date" id="inputBirthDate" value="1995-05-15" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
           </div>
-
-          <!-- Birth Time -->
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">เวลาเกิดบนนาฬิกา (เวลาตกฟาก)</label>
-            <input type="time" id="inputBirthTime" value="09:30" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
+            <label class="block text-xs font-medium text-slate-300 mb-1">เวลาเกิด</label>
+            <input type="time" id="inputBirthTime" value="09:30" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
           </div>
-
-          <!-- Birth Province (77 Provinces) -->
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-              จังหวัดที่เกิด <span class="text-amber-400">(ครบทั้ง 77 จังหวัด)</span>
-            </label>
-            <select id="selectProvince" onchange="onProvinceChange(this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
-              <!-- Populated via JS -->
+            <label class="block text-xs font-medium text-slate-300 mb-1">จังหวัดที่เกิด (77 จังหวัด)</label>
+            <select id="selectProvince" onchange="onProvinceChange(this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
             </select>
           </div>
-
-          <!-- Birth District (เขต / อำเภอ) -->
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-              เขต / อำเภอที่เกิด <span class="text-amber-400">(คำนวณตัดเวลาท้องถิ่น LMT)</span>
-            </label>
-            <select id="selectDistrict" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3 py-2 text-sm sm:text-base text-amber-200 outline-none">
-              <!-- Populated via JS -->
+            <label class="block text-xs font-medium text-slate-300 mb-1">เขต / อำเภอที่เกิด</label>
+            <select id="selectDistrict" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
             </select>
           </div>
-
-          <!-- Calculation Method -->
           <div>
-            <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-              คัมภีร์และระบบคำนวณลัคนา
-            </label>
-            <select id="selectMethod" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
-              <option value="suriyayatra">🌟 สุริยยาตร์ (อันโตนาทีสามัญ สมผุสอาทิตย์ - มาตรฐานโหราศาสตร์ไทย)</option>
-              <option value="nirayana">🪐 นิรายนะวิธี (ลาหิรี Ayanamsa - ดาราศาสตร์สากล)</option>
+            <label class="block text-xs font-medium text-slate-300 mb-1">คัมภีร์คำนวณลัคนา</label>
+            <select id="selectMethod" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
+              <option value="suriyayatra">สุริยยาตร์ (มาตรฐานโหราศาสตร์ไทย)</option>
+              <option value="nirayana">นิรายนะวิธี (ลาหิรีสากล)</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- Section 2: สถานที่จร (Transit Location ณ วันที่ดูดวง) -->
-      <div class="pt-4 border-t border-slate-800/80 mb-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <h3 class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-            <span>🧭</span> 2. สถานที่จร (ที่อยู่ปัจจุบัน ณ วันที่ดูดวง เพื่อความแม่นยำสูงสุด)
-          </h3>
-          
-          <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-950/90 border border-slate-800 hover:border-amber-500/40 px-3 py-1.5 rounded-xl transition-all">
-            <input type="checkbox" id="checkSameLocation" onchange="toggleSameLocation(this.checked)" checked class="w-4 h-4 rounded text-amber-500 bg-slate-900 border-slate-700 focus:ring-amber-400 cursor-pointer">
-            <span class="text-xs sm:text-sm font-medium text-slate-200">อยู่ที่เดียวกับสถานที่เกิด (ภูมิลำเนาเดิม)</span>
-          </label>
-        </div>
+      <!-- Section 2: สถานที่จร -->
+      <div class="pt-3 border-t border-slate-800/80 mb-4">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-300 mb-2">
+          <input type="checkbox" id="checkSameLocation" onchange="toggleSameLocation(this.checked)" checked class="w-4 h-4 rounded text-amber-500 bg-slate-900 border-slate-700 cursor-pointer">
+          <span>ปัจจุบันอยู่ที่จังหวัดเดียวกับจังหวัดเกิด</span>
+        </label>
 
-        <!-- Collapsible Transit Location Fields -->
-        <div id="transitLocationFields" class="hidden bg-slate-950/60 border border-amber-500/25 rounded-2xl p-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Transit Province -->
+        <div id="transitLocationFields" class="hidden mt-2 bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-                จังหวัดที่อยู่ปัจจุบัน (สถานที่จร) <span class="text-amber-400">(77 จังหวัด)</span>
-              </label>
-              <select id="selectTransitProvince" onchange="onTransitProvinceChange(this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm sm:text-base text-slate-100 outline-none">
-                <!-- Populated via JS -->
+              <label class="block text-xs font-medium text-slate-300 mb-1">จังหวัดที่อยู่ปัจจุบัน (สถานที่จร)</label>
+              <select id="selectTransitProvince" onchange="onTransitProvinceChange(this.value)" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
               </select>
             </div>
-
-            <!-- Transit District -->
             <div>
-              <label class="block text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-                เขต / อำเภอที่อยู่ปัจจุบัน (สถานที่จร)
-              </label>
-              <select id="selectTransitDistrict" class="w-full bg-slate-950 border border-amber-500/50 rounded-xl px-3 py-2 text-sm sm:text-base text-amber-200 outline-none">
-                <!-- Populated via JS -->
+              <label class="block text-xs font-medium text-slate-300 mb-1">เขต / อำเภอปัจจุบัน</label>
+              <select id="selectTransitDistrict" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-slate-100 outline-none">
               </select>
             </div>
           </div>
-          <p class="text-xs text-slate-300 flex items-center gap-1.5">
-            <span>💡</span> ระบบจะนำพิกัดสถานที่จรไปคำนวณเวลาอาทิตย์อุทัยจริง ยามฤกษ์มงคล และลัคนาจรประจำถิ่นให้อัตโนมัติ
-          </p>
         </div>
       </div>
 
-      <div class="mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="text-xs text-slate-300 leading-relaxed">
-          💡 <strong>การตัดเวลาท้องถิ่นจริง (LMT) & ดวงจร:</strong> ประเทศไทยอิงเวลามาตรฐาน 105°E (อุบลราชธานี) ระบบจะคำนวณ LMT ของสถานที่เกิด และนำสถานที่จรมาปรับเวลาอาทิตย์อุทัยและยามมงคลประจำถิ่น
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+        <div class="text-[11px] text-slate-400">
+          🛡️ เจ้าของแอปไม่เก็บข้อมูลส่วนตัวใด ๆ ข้อมูลอยู่ในเครื่องคุณเท่านั้น
         </div>
-
-        <div class="flex flex-col items-center sm:items-end gap-1.5 w-full sm:w-auto">
-          <button onclick="saveBirthDetails()" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 hover:from-amber-400 hover:to-yellow-200 text-slate-950 font-black rounded-xl text-sm sm:text-base shadow-xl shadow-amber-500/30 active:scale-95 transition-all whitespace-nowrap">
-            ผูกดวง & ดูดวงใหม่
-          </button>
-          <div class="text-[11px] text-slate-400 flex items-center gap-1">
-            <span>🔒</span>
-            <span class="text-slate-300">เจ้าของแอปไม่เก็บข้อมูลส่วนตัว ข้อมูลอยู่บนเครื่องคุณ 100%</span>
-          </div>
-        </div>
+        <button onclick="saveBirthDetails()" class="w-full sm:w-auto px-6 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-sm transition-all active:scale-95">
+          บันทึก & ดูดวงทันที
+        </button>
       </div>
     </div>
 
-    <!-- Sticky Category Tabs Navigation Bar (Prominently Placed at Top of Screen on Mobile) -->
-    <div id="categoryNavWrapper" class="sticky top-[52px] sm:top-[60px] z-30 -mx-3.5 sm:-mx-4 px-3.5 sm:px-4 py-2.5 sm:py-3 bg-[#030611]/98 backdrop-blur-md border-y-2 border-amber-500/50 shadow-2xl shadow-amber-500/20">
-      <div class="max-w-6xl mx-auto flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <!-- Cute Mascot & Category Title -->
-          <div class="flex items-center gap-2.5">
-            <!-- Animated 3D Polar Bear Wizard Mascot -->
-            <div onclick="wiggleMascot()" class="relative cursor-pointer group flex-shrink-0" title="แตะน้องหมีขั้วโลกเพื่อรับพรนำโชค ✨">
-              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-amber-400 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/40 animate-float-mascot group-hover:scale-110 transition-transform">
-                <img src="/bear_wizard.jpg" alt="น้องหมีหมอดู PLB" class="w-full h-full object-cover" />
-              </div>
-              <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-400 text-[9px] items-center justify-center font-bold text-slate-950">✨</span>
-              </span>
-            </div>
-
-            <!-- Banner Pill -->
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-yellow-200 ring-2 ring-amber-400/50 animate-golden-glow shadow-lg">
-              <span class="text-lg sm:text-xl drop-shadow">🔮🧙‍♀️</span>
-              <span class="text-xs sm:text-sm font-black text-slate-950 tracking-wide uppercase drop-shadow-sm">
-                เลือกหมวดดูดวง:
-              </span>
-              <span class="text-lg sm:text-xl animate-point-y drop-shadow">👇</span>
-            </div>
+    <!-- TOP 3 MOST POPULAR OPTIONS (Instant 1-Tap Access!) -->
+    <section aria-label="เมนูยอดนิยม">
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+        <!-- 1. ดูดวงรายวัน -->
+        <button onclick="setCategoryTab('all')" id="tab-all" class="top3-card text-left p-3 sm:p-4 rounded-2xl border bg-amber-400/15 border-amber-400/70 shadow-sm active:scale-95 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl sm:text-3xl leading-none">🌟</span>
+            <span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200">ยอดนิยม</span>
           </div>
-
-          <!-- Cute Interactive Mascot Speech Bubble -->
-          <div id="mascotBubble" onclick="wiggleMascot()" class="cursor-pointer text-[11px] sm:text-xs text-amber-200 font-extrabold flex items-center gap-1.5 bg-gradient-to-r from-amber-950/80 via-slate-900/90 to-amber-950/80 px-3 py-1.5 rounded-full border border-amber-400/40 shadow-sm active:scale-95 transition-all hover:border-amber-400">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
-            </span>
-            <span id="mascotSpeechText">น้องหมีชวนดูดวง แตะเลือกหมวดได้เลยน้าา 🐻‍❄️✨</span>
+          <div>
+            <div class="text-xs sm:text-base font-bold text-white leading-tight">ดูดวงรายวัน</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 mt-0.5 hidden sm:block">ภาพรวม • งาน • เงิน • รัก</div>
           </div>
-        </div>
+        </button>
 
-        <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none pt-0.5">
-          <button onclick="setCategoryTab('all')" id="tab-all" class="cat-tab shimmer-active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap bg-amber-500 text-slate-950 border border-amber-400 shadow-md shadow-amber-500/25 transition-all active:scale-95 flex items-center gap-1.5">
-            <span class="animate-pulse">🌟</span> <span>สรุปรวม</span>
-          </button>
-          <button onclick="setCategoryTab('career')" id="tab-career" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️💼</span> <span>การงาน</span>
-          </button>
-          <button onclick="setCategoryTab('finance')" id="tab-finance" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️💰</span> <span>การเงิน</span>
-          </button>
-          <button onclick="setCategoryTab('love')" id="tab-love" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️❤️</span> <span>ความรัก</span>
-          </button>
-          <button onclick="setCategoryTab('synastry')" id="tab-synastry" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-gradient-to-r from-rose-950/80 to-pink-950/80 hover:bg-rose-900/80 border border-rose-500/50 text-rose-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white shadow-sm">
-            <span>🐻‍❄️💖</span> <span>ตรวจดวงสมพงษ์คู่แท้</span>
-          </button>
-          <button onclick="setCategoryTab('health')" id="tab-health" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️🩺</span> <span>สุขภาพ</span>
-          </button>
-          <button onclick="setCategoryTab('monthly')" id="tab-monthly" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-gradient-to-r from-emerald-950/80 to-teal-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white shadow-sm">
-            <span>🐻‍❄️🗓️</span> <span>ดวงรายเดือน 28 วัน</span>
-          </button>
-          <button onclick="setCategoryTab('lucky')" id="tab-lucky" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️🔮</span> <span>เกร็ดมงคล</span>
-          </button>
-          <button onclick="setCategoryTab('lottery')" id="tab-lottery" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-amber-500/40 text-amber-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️🎰</span> <span>ขอเลขเด็ด</span>
-          </button>
-          <button onclick="setCategoryTab('shirt')" id="tab-shirt" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/40 text-indigo-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️👕</span> <span>สีเสื้อมงคล</span>
-          </button>
-          <button onclick="setCategoryTab('siamsee')" id="tab-siamsee" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-indigo-500/40 text-indigo-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️🥠</span> <span>เซียมซีดิจิทัล</span>
-          </button>
-          <button onclick="setCategoryTab('wallpapers')" id="tab-wallpapers" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️🎁</span> <span>วอลเปเปอร์สายมู</span>
-          </button>
-          <button onclick="setCategoryTab('story')" id="tab-story" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-pink-500/40 text-pink-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white">
-            <span>🐻‍❄️📸</span> <span>การ์ดลง Story</span>
-          </button>
-          <button onclick="setCategoryTab('share')" id="tab-share" class="cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-gradient-to-r from-emerald-950/60 to-teal-950/60 hover:bg-emerald-900/80 border border-emerald-500/50 text-emerald-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white shadow-sm">
-            <span>🐻‍❄️👥</span> <span>ชวนเพื่อน & โซเชียล</span>
-          </button>
+        <!-- 2. สีเสื้อมงคล -->
+        <button onclick="setCategoryTab('shirt')" id="tab-shirt" class="top3-card text-left p-3 sm:p-4 rounded-2xl border bg-slate-900/75 border-slate-800 hover:border-indigo-400/60 active:scale-95 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl sm:text-3xl leading-none">👕</span>
+            <span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200">เช็กทุกเช้า</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-base font-bold text-white leading-tight">สีเสื้อมงคล</div>
+            <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5 hidden sm:block">เสริมงาน • เงิน • กาลกิณี</div>
+          </div>
+        </button>
 
-        </div>
+        <!-- 3. ขอเลขเด็ด -->
+        <button onclick="setCategoryTab('lottery')" id="tab-lottery" class="top3-card text-left p-3 sm:p-4 rounded-2xl border bg-slate-900/75 border-slate-800 hover:border-emerald-400/60 active:scale-95 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-2xl sm:text-3xl leading-none">🎰</span>
+            <span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">อัปเดตทุกงวด</span>
+          </div>
+          <div>
+            <div class="text-xs sm:text-base font-bold text-white leading-tight">ขอเลขเด็ด</div>
+            <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5 hidden sm:block">เลขเด่นงวดนี้ • 2 ตัว • 3 ตัว</div>
+          </div>
+        </button>
       </div>
-    </div>
 
-    <!-- Hero Card: Personalized Daily Summary -->
-    <div class="relative overflow-hidden bg-gradient-to-br from-slate-900/90 via-slate-900/95 to-amber-950/40 border border-amber-500/40 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl">
-      <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span id="heroAscendantBadge" class="text-xs sm:text-sm font-black px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50 shadow-md">
+      <!-- Clean Secondary Category Strip (Calm, Scannable, Zero Clutter) -->
+      <div class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <span class="text-[11px] text-slate-500 font-medium whitespace-nowrap pr-1">หมวดอื่น:</span>
+        <button onclick="setCategoryTab('career')" id="tab-career" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>💼</span><span>การงาน</span>
+        </button>
+        <button onclick="setCategoryTab('finance')" id="tab-finance" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>💰</span><span>การเงิน</span>
+        </button>
+        <button onclick="setCategoryTab('love')" id="tab-love" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>❤️</span><span>ความรัก</span>
+        </button>
+        <button onclick="setCategoryTab('health')" id="tab-health" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>🩺</span><span>สุขภาพ</span>
+        </button>
+        <button onclick="setCategoryTab('siamsee')" id="tab-siamsee" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>🥠</span><span>เซียมซี 99 ใบ</span>
+        </button>
+        <button onclick="setCategoryTab('synastry')" id="tab-synastry" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>💖</span><span>ดวงสมพงษ์</span>
+        </button>
+        <button onclick="setCategoryTab('monthly')" id="tab-monthly" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>🗓️</span><span>ดวง 28 วัน</span>
+        </button>
+        <button onclick="setCategoryTab('lucky')" id="tab-lucky" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>📿</span><span>บทสวด & เกร็ดมงคล</span>
+        </button>
+        <button onclick="toggleAstroModal(true)" class="px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>☸</span><span>พิกัดดาว</span>
+        </button>
+        <button onclick="setCategoryTab('wallpapers')" id="tab-wallpapers" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>🎁</span><span>วอลเปเปอร์</span>
+        </button>
+        <button onclick="setCategoryTab('story')" id="tab-story" class="cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1">
+          <span>📸</span><span>การ์ด Story</span>
+        </button>
+        <button onclick="setCategoryTab('share')" id="tab-share" class="cat-tab hidden">ชวนเพื่อน</button>
+      </div>
+    </section>
+
+    <!-- Hero Card: Clean Daily Summary (Shown on Daily Overview Tab) -->
+    <div id="heroSummaryCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="heroAscendantBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
               ลัคนาราศี...
             </span>
-            <span id="heroLmtBadge" class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              ตัดเวลา LMT: -
-            </span>
-            <span id="heroTransitBadge" class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
+            <span id="heroTransitBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">
               🧭 สถานที่จร: -
+            </span>
+            <span id="heroLmtBadge" class="hidden sm:inline-flex text-[11px] px-2 py-0.5 rounded-full bg-slate-800/70 text-slate-400">
+              LMT: -
             </span>
           </div>
 
-          <h2 id="heroSummaryTitle" class="text-lg sm:text-2xl font-black text-white tracking-wide leading-snug">
+          <h2 id="heroSummaryTitle" class="text-lg sm:text-xl font-bold text-white leading-snug">
             กำลังโหลดคำพยากรณ์...
           </h2>
 
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-300">
-            <span id="heroLocationBadge" class="font-medium text-slate-200"></span>
-            <span class="text-slate-500">•</span>
-            <span id="heroTransitSunriseBadge" class="text-amber-300 font-medium"></span>
-          </div>
-
-          <p id="heroSummaryDesc" class="text-xs sm:text-sm text-slate-100 max-w-2xl leading-relaxed pt-1 font-normal">
+          <p id="heroSummaryDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
           </p>
+
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 pt-0.5">
+            <span id="heroLocationBadge"></span>
+            <span class="hidden sm:inline">•</span>
+            <span id="heroTransitSunriseBadge" class="text-slate-400"></span>
+          </div>
         </div>
 
-        <div class="flex items-center gap-3 self-stretch sm:self-auto justify-between sm:justify-end flex-shrink-0">
-          <div class="text-center p-2.5 sm:p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/30 shadow-inner flex-shrink-0">
-            <div id="heroScoreVal" class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 to-yellow-400 bg-clip-text text-transparent">
+        <!-- Clean Score Ring & Actions -->
+        <div class="flex sm:flex-col items-center justify-between sm:items-end gap-3 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
+          <div class="flex items-center sm:flex-col sm:items-end gap-2 sm:gap-0">
+            <div id="heroScoreVal" class="text-3xl sm:text-4xl font-extrabold text-amber-300 leading-none">
               88%
             </div>
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
+            <div class="text-[11px] text-slate-400 font-medium sm:mt-1">
               พลังดวงวันนี้
             </div>
           </div>
 
-          <div class="flex items-center gap-2 flex-grow sm:flex-grow-0 justify-end">
-            <button onclick="toggleExportModal(true)" id="btnExportImg" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-500/25 transition-all active:scale-95 whitespace-nowrap">
-              <span>📸</span>
-              <span>แชร์รูปภาพ</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleExportModal(true)" id="btnExportImg" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-700 transition-all active:scale-95">
+              📸 รูปแชร์
             </button>
-            <button onclick="copyShareText()" id="btnShare" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95 whitespace-nowrap">
-              <span>📋</span>
-              <span id="btnShareLabel">คัดลอกผลทำนาย</span>
+            <button onclick="copyShareText()" id="btnShare" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs border border-slate-700 transition-all active:scale-95">
+              📋 <span id="btnShareLabel">คัดลอก</span>
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- Instant Glance Bar: Today's Lucky Shirt + Lucky Numbers right inside Hero -->
+      <div id="heroQuickGlance" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-slate-800/80">
+        <!-- Populated via JS -->
       </div>
     </div>
 
@@ -737,165 +457,166 @@
       <!-- Injected via JS -->
     </div>
 
-    <!-- Lucky Boosters Card -->
-    <div id="luckyBoostersSection" class="bg-slate-900/90 border border-amber-500/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-md shadow-2xl">
+    <!-- Lucky Boosters Card (Shown on 'lucky' tab) -->
+    <div id="luckyBoostersSection" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-lg">
       <!-- Injected via JS -->
     </div>
 
-    <!-- Thai Duang Wheel (ผังจักรราศี 12 ช่อง) -->
-    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-md shadow-2xl">
-      <div class="flex items-center justify-between mb-3.5">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-white flex items-center gap-1.5">
-              <span class="text-amber-400">☸</span>
-              ผังจักรราศีไทย 12 ช่อง (ดวงกำเนิดเดิม & ดาวจร)
-            </h2>
-            <span id="chartAscSignBadge" class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              ลัคนา
-            </span>
+    <!-- Collapsible Advanced Thai Zodiac Wheel (Clean & Non-Intrusive) -->
+    <details class="group bg-slate-900/60 border border-slate-800/80 rounded-2xl overflow-hidden">
+      <summary class="cursor-pointer list-none flex items-center justify-between px-4 sm:px-5 py-3.5 hover:bg-slate-800/40 transition-colors">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-amber-400 text-lg">☸</span>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-200 flex items-center gap-2 flex-wrap">
+              <span>ผังจักรราศีไทย 12 ช่อง (ดวงกำเนิด & ดาวจร)</span>
+              <span id="chartAscSignBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 font-medium">ลัคนา</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">แตะเพื่อเปิดดูตำแหน่งดาวเดิมและดาวจรแบบละเอียด</p>
           </div>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            ดาวสีฟ้า = ดาวเดิมกำเนิด • ดาวสีส้มทอง = ดาวจรวันนี้ • สัญลักษณ์ ลั = จุดสถิตลัคนา
-          </p>
+        </div>
+        <span class="text-slate-400 text-xs font-semibold group-open:rotate-180 transition-transform ml-2">▼</span>
+      </summary>
+      <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-800/70">
+        <p class="text-xs text-slate-400 mb-3">
+          ดาวสีฟ้า = ดาวเดิมกำเนิด • ดาวสีทอง = ดาวจรวันนี้ • ลั = จุดสถิตลัคนา
+        </p>
+        <div id="zodiacGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          <!-- Injected via JavaScript -->
         </div>
       </div>
+    </details>
 
-      <div id="zodiacGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-        <!-- Injected via JavaScript -->
+    <!-- Compact Gamified Astro XP Progress Card (Moved Below Content for Calm First View) -->
+    <div id="astroXpCard" class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="xpTierIcon" class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl">
+            🌱
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="xpRankTitle" class="text-sm font-bold text-amber-300">ผู้เริ่มต้นสู่ดวงดาว</span>
+              <span id="xpTierBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-semibold">ระดับ 1</span>
+            </div>
+            <div class="text-xs text-slate-400 flex items-center gap-2 mt-0.5 flex-wrap">
+              <span id="xpStreakBadge" class="text-amber-400 font-medium">🔥 วันที่ 1 ติด</span>
+              <span>•</span>
+              <span id="xpVisitBadge" class="text-slate-300">👁️ เข้าชม 1 ครั้ง</span>
+              <span id="xpPerkBrief" class="hidden"></span>
+            </div>
+          </div>
+        </div>
+        <button onclick="toggleXpModal(true)" class="self-start sm:self-center px-3 py-1.5 text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl transition-all">
+          🏆 ดูระดับ & ของรางวัล
+        </button>
+      </div>
+      <div class="mt-3 pt-3 border-t border-slate-800/70">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-400">
+            แต้มวาสนา: <strong id="xpCurrentText" class="text-slate-200">0</strong> / <span id="xpNextTierText">50 XP</span>
+          </span>
+          <span id="xpPercentText" class="text-amber-300 font-medium">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+          <div id="xpProgressBar" class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: 5%;"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Viral Social Share & Poster Hub CTA Card -->
-    <div class="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-indigo-950/30 border border-emerald-500/35 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left shadow-xl relative overflow-hidden">
-      <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="flex items-center gap-3.5 sm:gap-4 relative z-10">
-        <img src="/bear_poster_hero.jpg" alt="น้องหมีชวนเพื่อน" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-emerald-400/60 shadow-lg">
+    <!-- Compact Share & LINE OA Strip -->
+    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">💬</span>
         <div>
-          <div class="flex items-center gap-2 justify-center md:justify-start flex-wrap">
-            <h4 class="text-sm sm:text-lg font-black text-white">
-              ชวนเพื่อนมู & รับโปสเตอร์โปรโมท (LINE OA @374xcoto)
-            </h4>
-            <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
-              ฟรีตลอดชีพ
-            </span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            แชร์ดวงแม่น ๆ ให้เพื่อนทาง LINE, Facebook, X, Threads หรือบันทึกรูปโปสเตอร์พร้อม QR Code ไปโพสต์ได้ง่าย ๆ ใน 1 คลิก
-          </p>
+          <h4 class="text-sm font-bold text-white">แชร์ดวงให้เพื่อน หรือดูดวงผ่าน LINE OA (@374xcoto)</h4>
+          <p class="text-xs text-slate-400 mt-0.5">สร้างการ์ดลง Story หรือส่งต่อให้เพื่อนใช้งานฟรี</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 w-full md:w-auto relative z-10 justify-center">
-        <button onclick="toggleShareModal(true)" class="w-full md:w-auto px-5 py-2.5 sm:px-6 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-xs sm:text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-95">
-          <span>👥</span>
-          <span>เปิดศูนย์แชร์ & โปสเตอร์</span>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+        <button onclick="toggleExportModal(true)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition-all whitespace-nowrap">
+          📸 การ์ด Story
+        </button>
+        <button onclick="toggleShareModal(true)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all whitespace-nowrap">
+          👥 ชวนเพื่อน
         </button>
       </div>
     </div>
 
-    <!-- Social Share CTA Card -->
-    <div class="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-pink-950/40 via-purple-950/30 to-amber-950/30 border border-pink-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left shadow-xl">
-      <div class="flex items-center gap-3 sm:gap-4">
-        <span class="text-3xl sm:text-4xl">📸</span>
-        <div>
-          <h4 class="text-sm sm:text-lg font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
-            แชร์ดวงของคุณลง Instagram Stories & TikTok
-            <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30 font-semibold">ยอดนิยม</span>
-          </h4>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1">
-            สร้างการ์ดรูปภาพดวงแนวตั้ง 9:16 หรือสี่เหลี่ยม 1:1 ความละเอียดสูงระดับ HD สวยหรู พร้อมโพสต์ทันที
-          </p>
-        </div>
-      </div>
-      <button onclick="toggleExportModal(true)" class="w-full sm:w-auto px-5 py-2.5 sm:px-6 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-bold text-xs sm:text-base shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 whitespace-nowrap transition-all active:scale-95">
-        <span>✨</span>
-        <span>สร้างรูปภาพแชร์ทันที</span>
-      </button>
-    </div>
-
-    <!-- Accuracy Rating & Feedback Card (Distinct Deep Violet / Amethyst Theme - Placed at Bottom of Page) -->
+    <!-- Calm Feedback Section -->
     <div id="feedback" class="scroll-mt-6"></div>
-    <div id="ratingFeedbackSection" class="bg-gradient-to-br from-[#1a0f3c] via-[#140a30] to-[#0d0620] border-2 border-purple-500/60 rounded-2xl sm:rounded-3xl p-4 sm:p-6 backdrop-blur-md shadow-2xl shadow-purple-950/60 relative overflow-hidden ring-1 ring-purple-400/30">
-      <!-- Ambient Purple Glow -->
-      <div class="absolute -top-16 -right-16 w-56 h-56 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="flex items-center justify-between gap-3 mb-3.5 border-b border-purple-500/30 pb-3 flex-wrap">
-        <div class="flex items-center gap-2.5">
-          <span class="text-3xl sm:text-4xl drop-shadow">🔮🧙‍♀️</span>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-base sm:text-lg font-black text-white">
-                ประเมินความแม่นยำดวงวันนี้
-              </h3>
-              <span class="text-[11px] sm:text-xs px-2.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 border border-purple-400/50 font-bold flex items-center gap-1 shadow-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-purple-300 animate-pulse"></span>
-                <span>แบบประเมินผล • Feedback</span>
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-purple-200/90 mt-0.5">
-              📌 ส่วนนี้สำหรับส่งคะแนนและข้อเสนอแนะให้แม่หมอ <span class="text-purple-300 font-semibold">(ไม่ใช่คำทำนายดวงชะตา)</span>
-            </p>
-          </div>
+    <div id="ratingFeedbackSection" class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-800/70">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-white">⭐ ประเมินความแม่นยำดวงวันนี้</h3>
+          <p class="text-xs text-slate-400 mt-0.5">บอกความรู้สึกของคุณเพื่อช่วยให้แม่หมอพัฒนาความแม่นยำยิ่งขึ้น</p>
         </div>
       </div>
 
-      <!-- Rating Form -->
       <div id="ratingFormContainer">
-        <!-- Interactive 5 Stars -->
-        <div class="my-3.5 text-center bg-[#0d0620]/90 border border-purple-500/40 rounded-2xl p-4 shadow-inner">
-          <div class="text-xs sm:text-sm font-semibold text-purple-200 mb-1.5">แตะที่ดาวเพื่อให้คะแนนความแม่นยำ (1 - 5 ดาว)</div>
-          <div class="flex items-center justify-center gap-2 sm:gap-3 py-1" id="starRatingGroup">
-            <button type="button" onclick="setRating(1)" onmouseover="hoverRating(1)" onmouseout="resetHoverRating()" class="star-btn text-3xl sm:text-4xl transition-all transform active:scale-125 focus:outline-none text-purple-400/30 hover:text-amber-400">★</button>
-            <button type="button" onclick="setRating(2)" onmouseover="hoverRating(2)" onmouseout="resetHoverRating()" class="star-btn text-3xl sm:text-4xl transition-all transform active:scale-125 focus:outline-none text-purple-400/30 hover:text-amber-400">★</button>
-            <button type="button" onclick="setRating(3)" onmouseover="hoverRating(3)" onmouseout="resetHoverRating()" class="star-btn text-3xl sm:text-4xl transition-all transform active:scale-125 focus:outline-none text-purple-400/30 hover:text-amber-400">★</button>
-            <button type="button" onclick="setRating(4)" onmouseover="hoverRating(4)" onmouseout="resetHoverRating()" class="star-btn text-3xl sm:text-4xl transition-all transform active:scale-125 focus:outline-none text-purple-400/30 hover:text-amber-400">★</button>
-            <button type="button" onclick="setRating(5)" onmouseover="hoverRating(5)" onmouseout="resetHoverRating()" class="star-btn text-3xl sm:text-4xl transition-all transform active:scale-125 focus:outline-none text-purple-400/30 hover:text-amber-400">★</button>
+        <div class="my-3 text-center bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">
+          <div class="text-xs text-slate-300 mb-1">แตะที่ดาวเพื่อให้คะแนน (1 - 5 ดาว)</div>
+          <div class="flex items-center justify-center gap-2 py-1" id="starRatingGroup">
+            <button type="button" onclick="setRating(1)" onmouseover="hoverRating(1)" onmouseout="resetHoverRating()" class="star-btn text-3xl transition-all text-slate-600 hover:text-amber-400">★</button>
+            <button type="button" onclick="setRating(2)" onmouseover="hoverRating(2)" onmouseout="resetHoverRating()" class="star-btn text-3xl transition-all text-slate-600 hover:text-amber-400">★</button>
+            <button type="button" onclick="setRating(3)" onmouseover="hoverRating(3)" onmouseout="resetHoverRating()" class="star-btn text-3xl transition-all text-slate-600 hover:text-amber-400">★</button>
+            <button type="button" onclick="setRating(4)" onmouseover="hoverRating(4)" onmouseout="resetHoverRating()" class="star-btn text-3xl transition-all text-slate-600 hover:text-amber-400">★</button>
+            <button type="button" onclick="setRating(5)" onmouseover="hoverRating(5)" onmouseout="resetHoverRating()" class="star-btn text-3xl transition-all text-slate-600 hover:text-amber-400">★</button>
           </div>
-          <div id="ratingLabelText" class="text-xs sm:text-sm font-bold text-amber-300 min-h-[22px] mt-2 transition-all">
+          <div id="ratingLabelText" class="text-xs font-medium text-amber-300 min-h-[20px] mt-1">
             แตะเลือกดาวด้านบนเพื่อประเมิน
           </div>
         </div>
 
-        <!-- Comment / Suggestion Textarea -->
-        <div class="mb-3.5">
-          <label class="block text-xs sm:text-sm font-semibold text-purple-200 mb-1.5 flex items-center justify-between">
-            <span>💬 เขียนคอมเมนต์สั้นๆ หรือข้อเสนอแนะถึงแม่หมอ (ไม่บังคับ):</span>
-            <span id="commentCharCount" class="text-[11px] text-purple-300/70">0/300</span>
+        <div class="mb-3">
+          <label class="block text-xs text-slate-300 mb-1 flex items-center justify-between">
+            <span>💬 คอมเมนต์หรือข้อเสนอแนะ (ไม่บังคับ)</span>
+            <span id="commentCharCount" class="text-[11px] text-slate-500">0/300</span>
           </label>
-          <textarea id="feedbackComment" maxlength="300" oninput="updateCharCount()" rows="2" placeholder="เช่น เรื่องงานตรงมากค่ะ, อยากให้เพิ่มฤกษ์เจรจาธุรกิจ, แม่นจนขนลุก ฯลฯ" class="w-full bg-[#0d0620]/90 border border-purple-500/40 rounded-xl p-3 text-xs sm:text-sm text-purple-100 placeholder-purple-300/40 focus:outline-none focus:border-purple-300 focus:ring-1 focus:ring-purple-400 transition-all resize-none"></textarea>
+          <textarea id="feedbackComment" maxlength="300" oninput="updateCharCount()" rows="2" placeholder="เช่น ตรงมากครับ, อยากให้เพิ่มฟีเจอร์..." class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 resize-none"></textarea>
         </div>
 
-        <!-- Meta Info & Submit Button -->
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-          <div class="text-[11px] sm:text-xs text-purple-300/90 flex items-center gap-1.5 self-start sm:self-auto">
-            <span>ℹ️ ข้อมูลที่จะส่งบันทึก:</span>
-            <span id="feedbackMetaBadge" class="text-amber-300 font-medium">ลัคนา... • วันที่...</span>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+          <div class="text-[11px] text-slate-500 self-start sm:self-auto">
+            ข้อมูล: <span id="feedbackMetaBadge" class="text-slate-400">ลัคนา...</span>
           </div>
-
-          <button id="btnSubmitFeedback" onclick="submitFeedback()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all">
-            <span>💌</span>
-            <span id="btnSubmitFeedbackText">ส่งคะแนน & บันทึกความคิดเห็น</span>
+          <button id="btnSubmitFeedback" onclick="submitFeedback()" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm transition-all active:scale-95">
+            💌 <span id="btnSubmitFeedbackText">ส่งคะแนน</span>
           </button>
         </div>
       </div>
 
-      <!-- Success Thank You Container (Hidden by default) -->
-      <div id="ratingSuccessContainer" class="hidden text-center py-5 px-4 bg-[#0d0620]/90 border border-emerald-400/50 rounded-2xl">
-        <span class="text-3xl sm:text-4xl block mb-2">🎉💖</span>
-        <h4 class="text-base sm:text-lg font-black text-emerald-400 mb-1">
-          ขอบคุณสำหรับคะแนนและข้อเสนอแนะนะคะ!
-        </h4>
-        <p id="ratingSuccessDetail" class="text-xs sm:text-sm text-purple-200/90 max-w-md mx-auto leading-relaxed mb-3">
-          แม่หมอได้รับข้อมูลเรียบร้อยแล้ว ทุกคำติชมและคะแนนของคุณคือพลังใจสำคัญที่จะนำไปพัฒนาความแม่นยำให้ดียิ่งขึ้นค่ะ 🙏
-        </p>
-        <button onclick="editFeedback()" class="text-xs text-amber-300 hover:text-amber-200 underline font-semibold transition-all">
-          ✏️ แตะตรงนี้หากต้องการแก้ไขคะแนนหรือเขียนข้อความใหม่
-        </button>
+      <div id="ratingSuccessContainer" class="hidden text-center py-4 px-3 bg-slate-950/60 border border-emerald-500/40 rounded-xl">
+        <span class="text-2xl block mb-1">🎉</span>
+        <h4 class="text-sm font-bold text-emerald-400 mb-1">ขอบคุณสำหรับคะแนนและข้อเสนอแนะครับ!</h4>
+        <p id="ratingSuccessDetail" class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed mb-2"></p>
+        <button onclick="editFeedback()" class="text-xs text-amber-300 hover:underline">✏️ แก้ไขคะแนน</button>
       </div>
     </div>
 
   </main>
+
+  <!-- Mobile Sticky Bottom Quick Dock (Instant Top 3 Access Anywhere!) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#070b14]/95 backdrop-blur-lg border-t border-slate-800/90 px-2 py-1.5">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button onclick="setCategoryTab('all')" id="dock-all" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-300 bg-amber-400/10">
+        <span class="text-lg leading-none">🌟</span>
+        <span class="text-[10px] font-bold mt-1">ดวงรายวัน</span>
+      </button>
+      <button onclick="setCategoryTab('shirt')" id="dock-shirt" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">👕</span>
+        <span class="text-[10px] font-medium mt-1">สีเสื้อ</span>
+      </button>
+      <button onclick="setCategoryTab('lottery')" id="dock-lottery" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">🎰</span>
+        <span class="text-[10px] font-medium mt-1">เลขเด็ด</span>
+      </button>
+      <button onclick="setCategoryTab('siamsee')" id="dock-siamsee" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+        <span class="text-lg leading-none">🥠</span>
+        <span class="text-[10px] font-medium mt-1">เซียมซี</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Astronomical Deep-Dive Modal -->
   
@@ -2309,6 +2030,35 @@
       });
       document.getElementById('zodiacGrid').innerHTML = gridHtml;
 
+      // Populate Hero Instant Glance (Top Shirt Colors & Lucky Numbers 1-Tap Preview)
+      const glanceEl = document.getElementById('heroQuickGlance');
+      if (glanceEl && d.luckyInfo) {
+        const l = d.luckyInfo;
+        const wCol = (l.auspiciousColors?.work || [''])[0];
+        const mCol = (l.auspiciousColors?.wealth || [''])[0];
+        const avoidCol = (l.inauspiciousColors || [''])[0];
+        const lNums = (l.luckyNumbers || [9, 5, 1, 8]).join(' - ');
+        const pShort = l.lotteryPeriodShort ? `(${l.lotteryPeriodShort})` : '';
+        glanceEl.innerHTML = `
+          <div onclick="setCategoryTab('shirt')" class="cursor-pointer p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/70 border border-slate-800/90 hover:border-indigo-400/40 transition-all flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-indigo-300">👕 สีเสื้อมงคลวันนี้</div>
+              <div class="text-xs text-slate-200 truncate mt-0.5">งาน: ${wCol} • เงิน: ${mCol}</div>
+              <div class="text-[10px] text-rose-400/90 truncate mt-0.5">เลี่ยง: ${avoidCol}</div>
+            </div>
+            <span class="text-xs text-slate-400 font-semibold flex-shrink-0">ดูสี ›</span>
+          </div>
+          <div onclick="setCategoryTab('lottery')" class="cursor-pointer p-3 rounded-xl bg-slate-950/60 hover:bg-slate-800/70 border border-slate-800/90 hover:border-emerald-400/40 transition-all flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-emerald-300">🎰 เลขเด็ดเฉพาะดวงคุณ ${pShort}</div>
+              <div class="text-sm sm:text-base font-extrabold text-amber-300 tracking-wider mt-0.5">${lNums}</div>
+              <div class="text-[10px] text-slate-400 truncate">แตะดูเลข 2 ตัว / 3 ตัว และฤกษ์เสี่ยงโชค</div>
+            </div>
+            <span class="text-xs text-slate-400 font-semibold flex-shrink-0">ดูเลข ›</span>
+          </div>
+        `;
+      }
+
       // Render Cards & Lucky
       renderCards();
       renderLucky(d.luckyInfo);
@@ -2320,6 +2070,12 @@
       const cats = state.data.categories;
       const container = document.getElementById('cardsContainer');
       const luckySec = document.getElementById('luckyBoostersSection');
+      const heroCard = document.getElementById('heroSummaryCard');
+
+      if (heroCard) {
+        if (state.activeTab === 'all') heroCard.classList.remove('hidden');
+        else heroCard.classList.add('hidden');
+      }
 
       if (state.activeTab === 'lucky') {
         container.innerHTML = '';
@@ -2342,7 +2098,7 @@
         const userName = state.birth?.name || 'คุณดวงดี';
 
         container.innerHTML = `
-          <div class="bg-gradient-to-br from-[#1e1b4b]/95 via-[#0b0f19] to-[#070a13] border-2 border-amber-400/60 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 animate-fade-in">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-lg space-y-4 animate-fade-in">
             <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-amber-500/20">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl overflow-hidden border-2 border-amber-400 ring-2 ring-amber-400/40 shadow-lg">
@@ -2509,7 +2265,7 @@
       if (state.activeTab === 'shirt') {
         const l = state.data.luckyInfo;
         container.innerHTML = `
-          <div class="bg-gradient-to-br from-[#0f172a] via-[#0b0f19] to-[#070a13] border-2 border-indigo-500/50 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 animate-fade-in">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-lg space-y-4 animate-fade-in">
             <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-indigo-500/20">
               <div class="flex items-center gap-3">
                 <div class="w-12 h-12 rounded-2xl overflow-hidden border-2 border-indigo-400 ring-2 ring-indigo-400/40 shadow-lg">
@@ -2597,14 +2353,84 @@
         return;
       }
 
-      luckySec.classList.remove('hidden');
+      luckySec.classList.add('hidden');
 
-      let list = [];
       if (state.activeTab === 'all') {
-        list = [cats.overall, cats.career, cats.finance, cats.love, cats.health];
-      } else {
-        list = [cats[state.activeTab]];
+        const o = cats.overall;
+        const pillars = [
+          { key: 'career', icon: '💼', label: 'การงาน', data: cats.career, color: 'text-sky-300', bar: 'bg-sky-400' },
+          { key: 'finance', icon: '💰', label: 'การเงิน', data: cats.finance, color: 'text-amber-300', bar: 'bg-amber-400' },
+          { key: 'love', icon: '❤️', label: 'ความรัก', data: cats.love, color: 'text-pink-300', bar: 'bg-pink-400' },
+          { key: 'health', icon: '🩺', label: 'สุขภาพ', data: cats.health, color: 'text-emerald-300', bar: 'bg-emerald-400' }
+        ];
+
+        const timePeriodsHtml = o.timePeriods ? `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <div class="text-xs font-bold text-amber-300 mb-1">🌅 ${o.timePeriods.morning.label}</div>
+              <div class="text-xs text-slate-300 leading-relaxed">${o.timePeriods.morning.desc}</div>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <div class="text-xs font-bold text-yellow-300 mb-1">☀️ ${o.timePeriods.afternoon.label}</div>
+              <div class="text-xs text-slate-300 leading-relaxed">${o.timePeriods.afternoon.desc}</div>
+            </div>
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <div class="text-xs font-bold text-indigo-300 mb-1">🌙 ${o.timePeriods.evening.label}</div>
+              <div class="text-xs text-slate-300 leading-relaxed">${o.timePeriods.evening.desc}</div>
+            </div>
+          </div>
+        ` : '';
+
+        container.innerHTML = `
+          <!-- Clean 4-Pillar Overview Cards (Easy to Scan, 1-Tap for Full Detail) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-fade-in">
+            ${pillars.map(p => `
+              <div onclick="setCategoryTab('${p.key}')" class="cursor-pointer bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 transition-all flex flex-col justify-between gap-2.5">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-sm font-bold text-white flex items-center gap-1.5"><span>${p.icon}</span>${p.label}</span>
+                    <span class="text-sm font-extrabold ${p.color}">${p.data.score}%</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden mb-2.5">
+                    <div class="h-full ${p.bar} rounded-full" style="width: ${p.data.score}%"></div>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-3">${p.data.summary}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-800/70 text-[11px]">
+                  <span class="text-slate-400">${p.data.statusLabel || ''}</span>
+                  <span class="${p.color} font-semibold">อ่านเจาะลึก ›</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Daily Flow & Quick Do/Don't -->
+          <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm sm:text-base font-bold text-white">⏱️ จังหวะดวงและคำแนะนำวันนี้</h3>
+              <span class="text-xs text-slate-400">${o.statusLabel || ''}</span>
+            </div>
+            ${timePeriodsHtml}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-emerald-950/20 border border-emerald-500/20 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-emerald-400 mb-1.5">✓ สิ่งที่ควรทำวันนี้</div>
+                <ul class="text-xs text-slate-300 leading-relaxed space-y-1">
+                  ${(o.doList || []).map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="bg-rose-950/20 border border-rose-500/20 rounded-xl p-3.5">
+                <div class="text-xs font-bold text-rose-400 mb-1.5">✕ ข้อควรระวัง</div>
+                <ul class="text-xs text-slate-300 leading-relaxed space-y-1">
+                  ${(o.dontList || []).map(item => `<li>• ${item}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
       }
+
+      let list = [cats[state.activeTab]];
 
       let html = '';
       list.forEach(c => {
@@ -4600,13 +4426,40 @@
 
     function setCategoryTab(tab) {
       state.activeTab = tab;
-      document.querySelectorAll('.cat-tab').forEach(b => {
-        b.className = "cat-tab px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-300 transition-all active:scale-95 flex items-center gap-1.5 hover:text-white";
+
+      // Update Top 3 Hero Cards
+      const top3Styles = {
+        all:     { active: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-amber-400/15 border-amber-400/70 shadow-sm active:scale-95 flex flex-col justify-between gap-1.5', idle: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-slate-900/75 border-slate-800 hover:border-amber-400/50 active:scale-95 flex flex-col justify-between gap-1.5' },
+        shirt:   { active: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-indigo-500/15 border-indigo-400/70 shadow-sm active:scale-95 flex flex-col justify-between gap-1.5', idle: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-slate-900/75 border-slate-800 hover:border-indigo-400/50 active:scale-95 flex flex-col justify-between gap-1.5' },
+        lottery: { active: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-emerald-500/15 border-emerald-400/70 shadow-sm active:scale-95 flex flex-col justify-between gap-1.5', idle: 'top3-card text-left p-3 sm:p-4 rounded-2xl border bg-slate-900/75 border-slate-800 hover:border-emerald-400/50 active:scale-95 flex flex-col justify-between gap-1.5' }
+      };
+      ['all', 'shirt', 'lottery'].forEach(k => {
+        const el = document.getElementById('tab-' + k);
+        if (el) el.className = (tab === k) ? top3Styles[k].active : top3Styles[k].idle;
       });
-      const activeBtn = document.getElementById('tab-' + tab);
-      if (activeBtn) {
-        activeBtn.className = "cat-tab shimmer-active px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap bg-amber-500 text-slate-950 border-2 border-amber-300 ring-2 ring-amber-400/50 shadow-lg shadow-amber-500/30 transition-all active:scale-95 flex items-center gap-1.5";
+
+      // Update Secondary Pill Strip
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        if (b.id === 'tab-share') return;
+        b.className = "cat-tab px-3 py-1.5 rounded-full font-medium text-xs whitespace-nowrap bg-slate-900/70 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-all active:scale-95 flex items-center gap-1";
+      });
+      if (!['all', 'shirt', 'lottery', 'share'].includes(tab)) {
+        const activeBtn = document.getElementById('tab-' + tab);
+        if (activeBtn) {
+          activeBtn.className = "cat-tab px-3 py-1.5 rounded-full font-bold text-xs whitespace-nowrap bg-amber-400 text-slate-950 border border-amber-300 transition-all active:scale-95 flex items-center gap-1";
+        }
       }
+
+      // Update Mobile Bottom Dock
+      ['all', 'shirt', 'lottery', 'siamsee'].forEach(k => {
+        const dk = document.getElementById('dock-' + k);
+        if (!dk) return;
+        if (tab === k) {
+          dk.className = "dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-300 bg-amber-400/10 font-bold";
+        } else {
+          dk.className = "dock-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400";
+        }
+      });
       const speech = document.getElementById('mascotSpeechText');
       if (speech && MASCOT_TAB_QUOTES[tab]) {
         speech.textContent = MASCOT_TAB_QUOTES[tab];
@@ -6501,19 +6354,32 @@
     window.open('/share_poster.jpg', '_blank');
   }
 
-  // URL Hash Listener for #share, #monthly, and #synastry
+  // URL Query & Hash Listener (?tab=lottery|shirt|all|career|finance|love|health|monthly|synastry|lucky|siamsee)
   function handleUrlHash() {
+    const sp = new URLSearchParams(window.location.search);
+    const qTab = (sp.get('tab') || '').toLowerCase();
     const h = (window.location.hash || '').toLowerCase();
+
+    const validTabs = ['all', 'shirt', 'lottery', 'career', 'finance', 'love', 'health', 'monthly', 'synastry', 'lucky', 'siamsee', 'wallpapers', 'story', 'share'];
+    if (qTab && validTabs.includes(qTab)) {
+      setTimeout(() => {
+        if (typeof setCategoryTab === 'function') setCategoryTab(qTab);
+      }, 80);
+      return;
+    }
+
     if (h === '#share') {
       toggleShareModal(true);
+    } else if (h === '#lottery' || h === '#lucky-numbers') {
+      setTimeout(() => { if (typeof setCategoryTab === 'function') setCategoryTab('lottery'); }, 80);
+    } else if (h === '#shirt' || h === '#colors') {
+      setTimeout(() => { if (typeof setCategoryTab === 'function') setCategoryTab('shirt'); }, 80);
+    } else if (h === '#siamsee') {
+      setTimeout(() => { if (typeof setCategoryTab === 'function') setCategoryTab('siamsee'); }, 80);
     } else if (h === '#monthly') {
-      setTimeout(() => {
-        if (typeof setCategoryTab === 'function') setCategoryTab('monthly');
-      }, 50);
+      setTimeout(() => { if (typeof setCategoryTab === 'function') setCategoryTab('monthly'); }, 80);
     } else if (h === '#synastry' || h === '#compatibility' || h === '#love-match') {
-      setTimeout(() => {
-        if (typeof setCategoryTab === 'function') setCategoryTab('synastry');
-      }, 50);
+      setTimeout(() => { if (typeof setCategoryTab === 'function') setCategoryTab('synastry'); }, 80);
     }
   }
 
