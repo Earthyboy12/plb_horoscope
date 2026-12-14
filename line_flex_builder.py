@@ -10,7 +10,7 @@ import datetime
 import re
 
 def build_new_friend_welcome_flex(liff_url: str, web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a world-class, ultra-cute 3D mascot welcome onboarding card for new LINE OA friends."""
+    """Build a cute Canva-pastel welcome onboarding card for new LINE OA friends."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     return {
         "type": "flex",
@@ -32,67 +32,61 @@ def build_new_friend_welcome_flex(liff_url: str, web_url: str = "https://plb-hor
             "header": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b0f19",
-                "paddingAll": "16px",
+                "backgroundColor": "#FDF2F8",
+                "paddingAll": "18px",
                 "contents": [
                     {
                         "type": "box",
                         "layout": "horizontal",
+                        "alignItems": "center",
                         "contents": [
-                            {"type": "text", "text": "🐻‍❄️ ยินดีต้อนรับเพื่อนใหม่ ✨", "weight": "bold", "color": "#fbbf24", "size": "md", "flex": 1},
-                            {"type": "text", "text": "AI x ดาราศาสตร์", "color": "#94a3b8", "size": "xxs", "align": "end"}
+                            {"type": "text", "text": "🐻‍❄️ ยินดีต้อนรับเพื่อนใหม่ ✨", "weight": "bold", "color": "#BE185D", "size": "md", "flex": 1},
+                            {"type": "text", "text": "PLB โหราศาสตร์", "color": "#9D174D", "size": "xxs", "align": "end", "flex": 0}
                         ]
                     },
-                    {"type": "text", "text": "น้องหมีแม่หมอ • ผู้พิทักษ์ดวงชะตาประจำวันของคุณ", "color": "#cbd5e1", "size": "xs", "margin": "xs"}
+                    {"type": "text", "text": "น้องหมีแม่หมอ • เช็กดวง สีเสื้อ และเลขเด็ดได้ฟรีทุกวัน", "color": "#6B5B7B", "size": "xs", "margin": "xs", "wrap": True}
                 ]
             },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0f172a",
+                "backgroundColor": "#FFFFFF",
                 "paddingAll": "18px",
+                "spacing": "md",
                 "contents": [
                     {
                         "type": "text",
-                        "text": "สวัสดีครับ! น้องหมียินดีที่ได้รู้จักนะครับ 💖",
+                        "text": "สวัสดีครับ! น้องหมียินดีที่ได้รู้จักน้าา 💖",
                         "weight": "bold",
                         "size": "md",
-                        "color": "#f8fafc"
-                    },
-                    {
-                        "type": "text",
-                        "text": "น้องหมีพร้อมพาคุณมาผูกดวงชะตาเฉพาะบุคคล คำนวณลัคนาแม่นยำ พร้อมอัปเดตสีเสื้อมงคลและเสี่ยงเซียมซีได้ฟรีทุกวันครับ 🔮",
-                        "size": "xs",
-                        "color": "#cbd5e1",
-                        "wrap": True,
-                        "margin": "xs"
+                        "color": "#3D2C4E"
                     },
                     {
                         "type": "box",
                         "layout": "vertical",
-                        "margin": "md",
-                        "backgroundColor": "#1e293b",
-                        "cornerRadius": "12px",
-                        "paddingAll": "12px",
+                        "backgroundColor": "#FFFBF5",
+                        "borderColor": "#FDE68A",
+                        "borderWidth": "1.5px",
+                        "cornerRadius": "16px",
+                        "paddingAll": "14px",
+                        "spacing": "xs",
                         "contents": [
-                            {"type": "text", "text": "🌟 ฟีเจอร์ที่คุณจะได้รับฟรีทุกวัน:", "weight": "bold", "size": "xs", "color": "#fbbf24"},
-                            {"type": "text", "text": "• คำนวณลัคนาราศีและดวง 4 มิติชีวิต (งาน เงิน รัก สุขภาพ)", "size": "xxs", "color": "#94a3b8", "margin": "xs"},
-                            {"type": "text", "text": "• ตารางสีเสื้อมงคลประจำวัน เสริมโชคลาภ & กาลกิณี", "size": "xxs", "color": "#94a3b8", "margin": "xs"},
-                            {"type": "text", "text": "• เสี่ยงเซียมซี 99 ใบมหาลาภ พร้อมใบคำทำนายมงคล 24 ชม.", "size": "xxs", "color": "#94a3b8", "margin": "xs"},
-                            {"type": "text", "text": "• สถิติวาสนาสะสม คลื่นดวง 7 วัน & กิมมิกเลขเด็ด", "size": "xxs", "color": "#94a3b8", "margin": "xs"}
+                            {"type": "text", "text": "✨ 3 เมนูยอดนิยมที่เช็กได้ฟรีทุกวัน:", "weight": "bold", "size": "xs", "color": "#B45309"},
+                            {"type": "text", "text": "🌟 ดูดวงรายวัน — ภาพรวม งาน เงิน รัก สุขภาพ", "size": "xs", "color": "#4A3B5C", "wrap": True},
+                            {"type": "text", "text": "👕 สีเสื้อมงคล — เสริมงาน เงิน เสน่ห์ & กาลกิณี", "size": "xs", "color": "#4A3B5C", "wrap": True},
+                            {"type": "text", "text": "🎰 ขอเลขเด็ด — เลขเด่นประจำงวด 2 ตัว & 3 ตัว", "size": "xs", "color": "#4A3B5C", "wrap": True}
                         ]
                     },
                     {
                         "type": "box",
                         "layout": "vertical",
-                        "margin": "sm",
-                        "backgroundColor": "#06281e",
-                        "borderColor": "#10b981",
+                        "backgroundColor": "#ECFDF5",
+                        "borderColor": "#A7F3D0",
                         "borderWidth": "1px",
-                        "cornerRadius": "10px",
+                        "cornerRadius": "12px",
                         "paddingAll": "10px",
                         "contents": [
-                            {"type": "text", "text": "🛡️ ปลอดภัย 100% เจ้าของแอปไม่มีการเก็บข้อมูลส่วนตัวใด ๆ ทั้งสิ้น", "size": "xxs", "color": "#86efac", "weight": "bold", "wrap": True}
+                            {"type": "text", "text": "🛡️ ปลอดภัย 100% เจ้าของแอปไม่เก็บข้อมูลส่วนตัวใด ๆ", "size": "xxs", "color": "#047857", "weight": "bold", "wrap": True}
                         ]
                     }
                 ]
@@ -100,14 +94,15 @@ def build_new_friend_welcome_flex(liff_url: str, web_url: str = "https://plb-hor
             "footer": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b0f19",
+                "backgroundColor": "#FFFBF7",
                 "paddingAll": "14px",
                 "spacing": "sm",
                 "contents": [
                     {
                         "type": "button",
                         "style": "primary",
-                        "color": "#f59e0b",
+                        "color": "#EC4899",
+                        "height": "sm",
                         "action": {
                             "type": "uri",
                             "label": "🌟 แตะผูกดวง & เริ่มต้นใช้งาน",
@@ -117,16 +112,18 @@ def build_new_friend_welcome_flex(liff_url: str, web_url: str = "https://plb-hor
                     {
                         "type": "button",
                         "style": "secondary",
-                        "color": "#1e293b",
+                        "color": "#FCE7F3",
+                        "height": "sm",
                         "action": {
                             "type": "message",
-                            "label": "👥 ชวนเพื่อน & รับรูปโปสเตอร์มู",
+                            "label": "👥 ชวนเพื่อนดูดวงฟรี",
                             "text": "โปสเตอร์"
                         }
                     }
                 ]
             }
-        }
+        },
+        "quickReply": get_category_quick_reply()
     }
 
 def build_welcome_flex(liff_url: str) -> dict:
@@ -330,9 +327,7 @@ def make_liff_url(base_url: str, user: dict = None, extra_query: str = "") -> st
     return res
 
 def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a clean, eye-friendly, modern Daily Summary Flex Card with instant Top 3 access."""
-    from user_store import get_rank_title
-    
+    """Build a cute Canva-pastel Daily Summary Flex Card with instant Top 3 access."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     liff_url = liff_url or f"{web_url}/liff-register.html"
     
@@ -361,12 +356,8 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
     
     date_str = horoscope.get("date", "")
     user_name = user.get("name", "ผู้ใช้")
-    check_count = user.get("check_count", 1)
-    streak = user.get("streak", 1)
-    rank = get_rank_title(check_count, streak)
-    
     pb_meta = get_postback_meta(user)
-    gauge_color = "#fbbf24" if overall_score >= 85 else ("#38bdf8" if overall_score >= 70 else "#a78bfa")
+    gauge_color = "#F59E0B" if overall_score >= 85 else ("#8B5CF6" if overall_score >= 70 else "#EC4899")
 
     return {
         "type": "flex",
@@ -377,7 +368,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
             "header": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b1120",
+                "backgroundColor": "#FFF4D9",
                 "paddingAll": "18px",
                 "contents": [
                     {
@@ -385,14 +376,14 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                         "layout": "horizontal",
                         "alignItems": "center",
                         "contents": [
-                            {"type": "text", "text": "🌟 ดูดวงรายวัน", "weight": "bold", "color": "#fbbf24", "size": "md", "flex": 1},
-                            {"type": "text", "text": date_str, "color": "#94a3b8", "size": "xs", "align": "end"}
+                            {"type": "text", "text": "🌟 ดูดวงรายวัน ✨", "weight": "bold", "color": "#B45309", "size": "md", "flex": 1},
+                            {"type": "text", "text": date_str, "color": "#92400E", "size": "xs", "align": "end", "flex": 0}
                         ]
                     },
                     {
                         "type": "text",
                         "text": f"คุณ {user_name} • ลัคนาราศี{asc_name} • {transit_prov}",
-                        "color": "#cbd5e1",
+                        "color": "#6B5B7B",
                         "size": "xs",
                         "margin": "xs",
                         "wrap": True
@@ -402,16 +393,18 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0f172a",
+                "backgroundColor": "#FFFFFF",
                 "paddingAll": "16px",
                 "spacing": "md",
                 "contents": [
-                    # 1. Clean Score & Summary Card
+                    # 1. Soft Butter Cream Score Card
                     {
                         "type": "box",
                         "layout": "vertical",
-                        "backgroundColor": "#162033",
-                        "cornerRadius": "14px",
+                        "backgroundColor": "#FFFBF2",
+                        "borderColor": "#FDE68A",
+                        "borderWidth": "1.5px",
+                        "cornerRadius": "16px",
                         "paddingAll": "14px",
                         "contents": [
                             {
@@ -419,7 +412,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                 "layout": "horizontal",
                                 "alignItems": "center",
                                 "contents": [
-                                    {"type": "text", "text": "พลังดวงวันนี้", "size": "sm", "color": "#e2e8f0", "weight": "bold", "flex": 1},
+                                    {"type": "text", "text": "✨ พลังดวงวันนี้", "size": "sm", "color": "#3D2C4E", "weight": "bold", "flex": 1},
                                     {"type": "text", "text": f"{overall_score}%", "size": "xxl", "color": gauge_color, "weight": "bold", "align": "end"}
                                 ]
                             },
@@ -428,26 +421,26 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                 "layout": "vertical",
                                 "margin": "sm",
                                 "contents": [
-                                    make_progress_bar(overall_score, fill_color=gauge_color, bg_color="#0b1120", height="8px")
+                                    make_progress_bar(overall_score, fill_color=gauge_color, bg_color="#FEF3C7", height="8px")
                                 ]
                             },
                             {
                                 "type": "text",
                                 "text": overall.get("theme", "จังหวะดวงเปิดกว้าง มีเกณฑ์ก้าวหน้าราบรื่น"),
                                 "size": "xs",
-                                "color": "#f8fafc",
+                                "color": "#4A3B5C",
                                 "wrap": True,
                                 "margin": "md"
                             }
                         ]
                     },
-                    # 2. Clean 4-Pillar Grid (Tap any box for full details)
+                    # 2. Cute 4-Pillar Pastel Sticker Grid (Tap any box for full details)
                     {
                         "type": "box",
                         "layout": "vertical",
                         "spacing": "sm",
                         "contents": [
-                            {"type": "text", "text": "สรุป 4 ด้าน (แตะเพื่ออ่านเจาะลึก)", "size": "xs", "color": "#94a3b8", "weight": "bold"},
+                            {"type": "text", "text": "🎀 สรุป 4 ด้าน (แตะอ่านเจาะลึกได้เลย)", "size": "xs", "color": "#7C6F8C", "weight": "bold"},
                             {
                                 "type": "box",
                                 "layout": "horizontal",
@@ -456,8 +449,10 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                     {
                                         "type": "box",
                                         "layout": "vertical",
-                                        "backgroundColor": "#162033",
-                                        "cornerRadius": "12px",
+                                        "backgroundColor": "#EFF6FF",
+                                        "borderColor": "#BFDBFE",
+                                        "borderWidth": "1px",
+                                        "cornerRadius": "14px",
                                         "paddingAll": "10px",
                                         "flex": 1,
                                         "action": {
@@ -467,15 +462,17 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                             "displayText": "การงาน"
                                         },
                                         "contents": [
-                                            {"type": "text", "text": f"💼 งาน {career.get('score', 80)}%", "size": "xs", "color": "#7dd3fc", "weight": "bold"},
-                                            {"type": "text", "text": career.get("summary", "งานก้าวหน้า"), "size": "xxs", "color": "#cbd5e1", "wrap": True, "maxLines": 2, "margin": "xs"}
+                                            {"type": "text", "text": f"💼 งาน {career.get('score', 80)}%", "size": "xs", "color": "#0369A1", "weight": "bold"},
+                                            {"type": "text", "text": career.get("summary", "งานก้าวหน้า"), "size": "xxs", "color": "#475569", "wrap": True, "maxLines": 2, "margin": "xs"}
                                         ]
                                     },
                                     {
                                         "type": "box",
                                         "layout": "vertical",
-                                        "backgroundColor": "#162033",
-                                        "cornerRadius": "12px",
+                                        "backgroundColor": "#FFFBEB",
+                                        "borderColor": "#FDE68A",
+                                        "borderWidth": "1px",
+                                        "cornerRadius": "14px",
                                         "paddingAll": "10px",
                                         "flex": 1,
                                         "action": {
@@ -485,8 +482,8 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                             "displayText": "การเงิน"
                                         },
                                         "contents": [
-                                            {"type": "text", "text": f"💰 เงิน {finance.get('score', 80)}%", "size": "xs", "color": "#fcd34d", "weight": "bold"},
-                                            {"type": "text", "text": finance.get("summary", "เงินคล่องตัว"), "size": "xxs", "color": "#cbd5e1", "wrap": True, "maxLines": 2, "margin": "xs"}
+                                            {"type": "text", "text": f"💰 เงิน {finance.get('score', 80)}%", "size": "xs", "color": "#B45309", "weight": "bold"},
+                                            {"type": "text", "text": finance.get("summary", "เงินคล่องตัว"), "size": "xxs", "color": "#475569", "wrap": True, "maxLines": 2, "margin": "xs"}
                                         ]
                                     }
                                 ]
@@ -499,8 +496,10 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                     {
                                         "type": "box",
                                         "layout": "vertical",
-                                        "backgroundColor": "#162033",
-                                        "cornerRadius": "12px",
+                                        "backgroundColor": "#FDF2F8",
+                                        "borderColor": "#FBCFE8",
+                                        "borderWidth": "1px",
+                                        "cornerRadius": "14px",
                                         "paddingAll": "10px",
                                         "flex": 1,
                                         "action": {
@@ -510,15 +509,17 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                             "displayText": "ความรัก"
                                         },
                                         "contents": [
-                                            {"type": "text", "text": f"❤️ รัก {love.get('score', 80)}%", "size": "xs", "color": "#f9a8d4", "weight": "bold"},
-                                            {"type": "text", "text": love.get("summary", "เสน่ห์เมตตา"), "size": "xxs", "color": "#cbd5e1", "wrap": True, "maxLines": 2, "margin": "xs"}
+                                            {"type": "text", "text": f"❤️ รัก {love.get('score', 80)}%", "size": "xs", "color": "#BE185D", "weight": "bold"},
+                                            {"type": "text", "text": love.get("summary", "เสน่ห์เมตตา"), "size": "xxs", "color": "#475569", "wrap": True, "maxLines": 2, "margin": "xs"}
                                         ]
                                     },
                                     {
                                         "type": "box",
                                         "layout": "vertical",
-                                        "backgroundColor": "#162033",
-                                        "cornerRadius": "12px",
+                                        "backgroundColor": "#ECFDF5",
+                                        "borderColor": "#A7F3D0",
+                                        "borderWidth": "1px",
+                                        "cornerRadius": "14px",
                                         "paddingAll": "10px",
                                         "flex": 1,
                                         "action": {
@@ -528,20 +529,22 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                             "displayText": "สุขภาพ"
                                         },
                                         "contents": [
-                                            {"type": "text", "text": f"🩺 กาย {health.get('score', 80)}%", "size": "xs", "color": "#86efac", "weight": "bold"},
-                                            {"type": "text", "text": health.get("summary", "พลังชีวาสดใส"), "size": "xxs", "color": "#cbd5e1", "wrap": True, "maxLines": 2, "margin": "xs"}
+                                            {"type": "text", "text": f"🩺 กาย {health.get('score', 80)}%", "size": "xs", "color": "#047857", "weight": "bold"},
+                                            {"type": "text", "text": health.get("summary", "พลังชีวาสดใส"), "size": "xxs", "color": "#475569", "wrap": True, "maxLines": 2, "margin": "xs"}
                                         ]
                                     }
                                 ]
                             }
                         ]
                     },
-                    # 3. Clean Instant Glance: Lucky Color & Lucky Numbers
+                    # 3. Pastel Instant Glance: Shirt Color + Lucky Numbers
                     {
                         "type": "box",
                         "layout": "vertical",
-                        "backgroundColor": "#162033",
-                        "cornerRadius": "12px",
+                        "backgroundColor": "#F8F5FF",
+                        "borderColor": "#E9D5FF",
+                        "borderWidth": "1px",
+                        "cornerRadius": "14px",
                         "paddingAll": "12px",
                         "spacing": "xs",
                         "contents": [
@@ -555,12 +558,12 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                     "displayText": "สีเสื้อมงคล"
                                 },
                                 "contents": [
-                                    {"type": "text", "text": f"👕 สีมงคล: {work_col} / {wealth_col}", "size": "xs", "color": "#e2e8f0", "wrap": True, "flex": 1},
-                                    {"type": "text", "text": "ดูสี ›", "size": "xs", "color": "#818cf8", "weight": "bold", "align": "end", "flex": 0}
+                                    {"type": "text", "text": f"👕 สีมงคล: {work_col} / {wealth_col}", "size": "xs", "color": "#3D2C4E", "wrap": True, "flex": 1},
+                                    {"type": "text", "text": "ดูสี ›", "size": "xs", "color": "#7C3AED", "weight": "bold", "align": "end", "flex": 0}
                                 ]
                             },
-                            {"type": "text", "text": f"⛔ เลี่ยง: {avoid_col}", "size": "xxs", "color": "#fca5a5"},
-                            {"type": "separator", "color": "#1e293b", "margin": "xs"},
+                            {"type": "text", "text": f"⛔ เลี่ยง: {avoid_col}", "size": "xxs", "color": "#E11D48"},
+                            {"type": "separator", "color": "#EDE9FE", "margin": "xs"},
                             {
                                 "type": "box",
                                 "layout": "horizontal",
@@ -572,8 +575,8 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                     "displayText": "ขอเลขเด็ด"
                                 },
                                 "contents": [
-                                    {"type": "text", "text": f"🎰 เลขเด็ด {period_short}: {lucky_nums}", "size": "xs", "color": "#fde047", "weight": "bold", "flex": 1},
-                                    {"type": "text", "text": "ดูเลข ›", "size": "xs", "color": "#34d399", "weight": "bold", "align": "end", "flex": 0}
+                                    {"type": "text", "text": f"🎰 เลขเด็ด {period_short}: {lucky_nums}", "size": "xs", "color": "#047857", "weight": "bold", "flex": 1},
+                                    {"type": "text", "text": "ดูเลข ›", "size": "xs", "color": "#059669", "weight": "bold", "align": "end", "flex": 0}
                                 ]
                             }
                         ]
@@ -583,11 +586,10 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
             "footer": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b1120",
+                "backgroundColor": "#FFFBF7",
                 "paddingAll": "14px",
                 "spacing": "sm",
                 "contents": [
-                    # Instant Top Popular Switches
                     {
                         "type": "box",
                         "layout": "horizontal",
@@ -596,7 +598,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                             {
                                 "type": "button",
                                 "style": "primary",
-                                "color": "#4f46e5",
+                                "color": "#8B5CF6",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -609,7 +611,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                             {
                                 "type": "button",
                                 "style": "primary",
-                                "color": "#059669",
+                                "color": "#10B981",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -629,7 +631,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#FCE7F3",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback",
@@ -642,7 +644,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#E0F2FE",
                                 "height": "sm",
                                 "action": {
                                     "type": "uri",
@@ -662,7 +664,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                 "type": "button",
                                 "style": "link",
                                 "height": "sm",
-                                "color": "#94a3b8",
+                                "color": "#7C6F8C",
                                 "action": {
                                     "type": "uri",
                                     "label": "⚙️ แก้ไขวันเกิด",
@@ -674,7 +676,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                                 "type": "button",
                                 "style": "link",
                                 "height": "sm",
-                                "color": "#94a3b8",
+                                "color": "#7C6F8C",
                                 "action": {
                                     "type": "postback",
                                     "label": "📍 เปลี่ยนที่จร",
@@ -1234,38 +1236,37 @@ def build_monthly_forecast_flex(user: dict, forecast_28: dict, liff_url: str = "
     }
 
 def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", user: dict = None) -> dict:
-    """Build a clean, uncluttered menu card putting the Top 3 popular features right at the top."""
+    """Build a cute Canva-pastel menu card putting the Top 3 popular features right at the top."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     pb_meta = get_postback_meta(user) if user else ""
     return {
         "type": "flex",
-        "altText": "🔮 เมนูดูดวง PLB (ดูดวงรายวัน • สีเสื้อมงคล • ขอเลขเด็ด)",
+        "altText": "🎀 เมนูดูดวง PLB (ดูดวงรายวัน • สีเสื้อมงคล • ขอเลขเด็ด)",
         "contents": {
             "type": "bubble",
             "size": "mega",
             "header": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b1120",
+                "backgroundColor": "#F3ECFF",
                 "paddingAll": "18px",
                 "contents": [
-                    {"type": "text", "text": "🔮 เมนูดูดวง PLB โหราศาสตร์", "weight": "bold", "color": "#fbbf24", "size": "md"},
-                    {"type": "text", "text": "แตะเลือกเรื่องที่อยากเช็กได้เลยครับ 👇", "color": "#94a3b8", "size": "xs", "margin": "xs"}
+                    {"type": "text", "text": "🎀 เมนูดูดวง PLB โหราศาสตร์", "weight": "bold", "color": "#6D28D9", "size": "md"},
+                    {"type": "text", "text": "แตะเลือกเรื่องที่อยากเช็กได้เลยน้าา ✨", "color": "#6B5B7B", "size": "xs", "margin": "xs"}
                 ]
             },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0f172a",
+                "backgroundColor": "#FFFFFF",
                 "paddingAll": "16px",
                 "spacing": "sm",
                 "contents": [
-                    # TOP 3 POPULAR FEATURES
-                    {"type": "text", "text": "⭐ เมนูยอดนิยม (ใช้บ่อยที่สุด)", "size": "xs", "color": "#fde047", "weight": "bold"},
+                    {"type": "text", "text": "✨ เมนูยอดนิยม (ใช้บ่อยที่สุด)", "size": "xs", "color": "#B45309", "weight": "bold"},
                     {
                         "type": "button",
                         "style": "primary",
-                        "color": "#d97706",
+                        "color": "#F59E0B",
                         "height": "sm",
                         "action": {
                             "type": "postback" if pb_meta else "message",
@@ -1282,7 +1283,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "primary",
-                                "color": "#4f46e5",
+                                "color": "#8B5CF6",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1295,7 +1296,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "primary",
-                                "color": "#059669",
+                                "color": "#10B981",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1307,9 +1308,8 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             }
                         ]
                     },
-                    {"type": "separator", "color": "#1e293b", "margin": "md"},
-                    {"type": "text", "text": "หมวดเจาะลึกและฟีเจอร์อื่น ๆ", "size": "xs", "color": "#94a3b8", "weight": "bold", "margin": "sm"},
-                    # Clean 2-Column Grid for Secondary Options
+                    {"type": "separator", "color": "#F3E8FF", "margin": "md"},
+                    {"type": "text", "text": "☁️ หมวดเจาะลึกและฟีเจอร์อื่น ๆ", "size": "xs", "color": "#7C6F8C", "weight": "bold", "margin": "sm"},
                     {
                         "type": "box",
                         "layout": "horizontal",
@@ -1318,7 +1318,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#EFF6FF",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1331,7 +1331,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#FEF3C7",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1351,7 +1351,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#FCE7F3",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1364,7 +1364,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#ECFDF5",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1384,7 +1384,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#FDF2F8",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1397,7 +1397,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#E0F2FE",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1417,7 +1417,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#FFF1F2",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1430,7 +1430,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#1e293b",
+                                "color": "#F3E8FF",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
@@ -1447,14 +1447,14 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
             "footer": {
                 "type": "box",
                 "layout": "horizontal",
-                "backgroundColor": "#0b1120",
+                "backgroundColor": "#FFFBF7",
                 "paddingAll": "12px",
                 "spacing": "sm",
                 "contents": [
                     {
                         "type": "button",
                         "style": "link",
-                        "color": "#94a3b8",
+                        "color": "#7C6F8C",
                         "height": "sm",
                         "action": {
                             "type": "message",
@@ -1466,7 +1466,7 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
                     {
                         "type": "button",
                         "style": "link",
-                        "color": "#38bdf8",
+                        "color": "#7C3AED",
                         "height": "sm",
                         "action": {
                             "type": "uri",
@@ -1482,35 +1482,23 @@ def build_category_menu_flex(web_url: str = "https://plb-horoscope.vercel.app", 
     }
 
 def build_category_flex(category_key: str, category_data: dict, asc_name: str, date_str: str, user: dict = None) -> dict:
+    """Build a cute Canva-pastel single-category horoscope flex card."""
     pb_meta = get_postback_meta(user) if user else ""
-    """Build a detailed single-category horoscope flex message in Royal Obsidian & Gold theme."""
-    CAT_NAMES = {
-        "career": ("💼 การงาน & ธุรกิจ", "#3b82f6", "#1d4ed8"),
-        "finance": ("💰 การเงิน & โชคลาภ", "#10b981", "#047857"),
-        "love": ("❤️ ความรัก & เสน่ห์", "#ec4899", "#be185d"),
-        "health": ("🩺 สุขภาพ & เตือนภัย", "#eab308", "#b45309"),
-        "zodiac": ("☸ ผังจักรราศี 12 ช่อง", "#8b5cf6", "#6d28d9")
+    CAT_THEMES = {
+        "career": ("💼 การงาน & ธุรกิจ", "#EFF6FF", "#0369A1", "#38BDF8", "#BFDBFE"),
+        "finance": ("💰 การเงิน & โชคลาภ", "#FFFBEB", "#B45309", "#F59E0B", "#FDE68A"),
+        "love": ("❤️ ความรัก & เสน่ห์", "#FDF2F8", "#BE185D", "#EC4899", "#FBCFE8"),
+        "health": ("🩺 สุขภาพ & ดูแลกายใจ", "#ECFDF5", "#047857", "#10B981", "#A7F3D0"),
+        "zodiac": ("☸ ผังจักรราศี 12 ช่อง", "#F3ECFF", "#6D28D9", "#8B5CF6", "#DDD6FE")
     }
-    
-    info = CAT_NAMES.get(category_key, ("🔮 คำทำนายดวงชะตา", "#f59e0b", "#d97706"))
-    title, color, border_color = info[0], info[1], info[2]
-    
+    title, header_bg, title_color, accent_color, soft_border = CAT_THEMES.get(
+        category_key, ("🔮 คำทำนายดวงชะตา", "#FFF4D9", "#B45309", "#F59E0B", "#FDE68A")
+    )
+
     score = int(category_data.get("score", 75))
-    if score >= 85:
-        grade = "A+ (มหาเฮง)"
-    elif score >= 75:
-        grade = "A (ดวงเปิด)"
-    elif score >= 65:
-        grade = "B+ (เกณฑ์ดี)"
-    elif score >= 55:
-        grade = "B (ปานกลาง)"
-    else:
-        grade = "C+ (ต้องรอบคอบ)"
-        
     theme = category_data.get("statusLabel") or category_data.get("theme") or "จังหวะดวงเปิดในทิศทางที่ดี"
-    summary = category_data.get("summary") or category_data.get("forecast") or "ดวงชะตาในหมวดนี้มีเกณฑ์เคลื่อนไหวที่ดี มีโอกาสและจังหวะก้าวหน้า ให้ดำเนินชีวิตด้วยความมั่นใจและรอบคอบครับ"
-    
-    # Subsections (e.g. 🏢 งานประจำ, 📈 ธุรกิจ, 💡 กลยุทธ์)
+    summary = category_data.get("summary") or category_data.get("forecast") or "ดวงชะตาในหมวดนี้มีเกณฑ์เคลื่อนไหวที่ดีครับ"
+
     subsections = category_data.get("subsections", {})
     sub_boxes = []
     for sub_k, sub_v in subsections.items():
@@ -1520,194 +1508,118 @@ def build_category_flex(category_key: str, category_data: dict, asc_name: str, d
             sub_boxes.append({
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#111827",
-                "borderColor": "#1f2937",
+                "backgroundColor": "#FFFBF7",
+                "borderColor": soft_border,
                 "borderWidth": "1px",
-                "cornerRadius": "8px",
+                "cornerRadius": "12px",
                 "paddingAll": "10px",
                 "margin": "xs",
                 "contents": [
-                    {"type": "text", "text": sub_title, "weight": "bold", "size": "xxs", "color": "#fef08a"},
-                    {"type": "text", "text": sub_desc, "size": "xxs", "color": "#cbd5e1", "wrap": True, "margin": "xs"}
+                    {"type": "text", "text": sub_title, "weight": "bold", "size": "xs", "color": title_color},
+                    {"type": "text", "text": sub_desc, "size": "xxs", "color": "#4A3B5C", "wrap": True, "margin": "xs"}
                 ]
             })
-            
-    # Highlights / DoList / DontList
-    highlights = category_data.get("highlights", [])
-    hl_contents = []
-    for hl in highlights[:3]:
-        if hl:
-            hl_contents.append({
-                "type": "text",
-                "text": f"• {hl}",
-                "size": "xxs",
-                "color": "#94a3b8",
-                "wrap": True,
-                "margin": "xs"
-            })
-            
+
     do_list = category_data.get("doList", [])
     dont_list = category_data.get("dontList", [])
     action_tips = []
     if do_list and do_list[0]:
-        action_tips.append({
-            "type": "text",
-            "text": f"✅ แนะนำ: {do_list[0]}",
-            "size": "xxs",
-            "color": "#86efac",
-            "wrap": True,
-            "margin": "xs"
-        })
+        action_tips.append({"type": "text", "text": f"✓ แนะนำ: {do_list[0]}", "size": "xxs", "color": "#047857", "wrap": True, "margin": "xs"})
     if dont_list and dont_list[0]:
-        action_tips.append({
-            "type": "text",
-            "text": f"❌ ระวัง: {dont_list[0]}",
-            "size": "xxs",
-            "color": "#fca5a5",
-            "wrap": True,
-            "margin": "xs"
-        })
-
-    HERO_URLS = {
-        "career": "https://plb-horoscope.vercel.app/bear_explorer.jpg",
-        "finance": "https://plb-horoscope.vercel.app/bear_fortune.jpg",
-        "love": "https://plb-horoscope.vercel.app/bear_love.jpg",
-        "health": "https://plb-horoscope.vercel.app/bear_wizard.jpg",
-        "zodiac": "https://plb-horoscope.vercel.app/bear_explorer.jpg"
-    }
-    cat_hero = HERO_URLS.get(category_key, "https://plb-horoscope.vercel.app/bear_wizard.jpg")
+        action_tips.append({"type": "text", "text": f"✕ ระวัง: {dont_list[0]}", "size": "xxs", "color": "#BE123C", "wrap": True, "margin": "xs"})
 
     return {
         "type": "flex",
-        "altText": f"{title} (ลัคนาราศี{asc_name}): {score}%",
+        "altText": f"{title} ({score}%) - ลัคนา{asc_name}",
         "contents": {
             "type": "bubble",
             "size": "mega",
-            "hero": {
-                "type": "image",
-                "url": cat_hero,
-                "size": "full",
-                "aspectRatio": "20:13",
-                "aspectMode": "cover"
-            },
             "header": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#030712",
-                "paddingAll": "16px",
+                "backgroundColor": header_bg,
+                "paddingAll": "18px",
                 "contents": [
                     {
                         "type": "box",
                         "layout": "horizontal",
+                        "alignItems": "center",
                         "contents": [
-                            {"type": "text", "text": title, "weight": "bold", "color": color, "size": "md", "flex": 1},
-                            {"type": "text", "text": f"{score}% ({grade})", "color": "#f8fafc", "size": "sm", "weight": "bold", "align": "end"}
+                            {"type": "text", "text": title, "weight": "bold", "color": title_color, "size": "md", "flex": 1},
+                            {"type": "text", "text": f"{score}%", "weight": "bold", "color": accent_color, "size": "xl", "align": "end", "flex": 0}
                         ]
                     },
-                    {
-                        "type": "box",
-                        "layout": "vertical",
-                        "margin": "sm",
-                        "contents": [
-                            make_progress_bar(score, fill_color=color, bg_color="#1e293b", height="7px")
-                        ]
-                    },
-                    {"type": "text", "text": f"ลัคนาราศี{asc_name} • วันที่ {date_str}", "size": "xxs", "color": "#94a3b8", "margin": "xs"}
+                    {"type": "text", "text": f"ลัคนา{asc_name} • {date_str} • {theme}", "color": "#6B5B7B", "size": "xs", "margin": "xs", "wrap": True}
                 ]
             },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#070b19",
+                "backgroundColor": "#FFFFFF",
                 "paddingAll": "16px",
+                "spacing": "sm",
                 "contents": [
-                    {"type": "text", "text": f"✨ เกณฑ์ดวง: {theme}", "weight": "bold", "size": "xs", "color": "#fbbf24", "wrap": True},
-                    {"type": "separator", "color": "#1e293b", "margin": "sm"},
-                    {"type": "text", "text": summary, "size": "xs", "color": "#e2e8f0", "wrap": True, "margin": "md"},
-                    *( [
-                        {
+                    make_progress_bar(score, fill_color=accent_color, bg_color=header_bg, height="8px"),
+                    {
+                        "type": "box",
+                        "layout": "vertical",
+                        "backgroundColor": header_bg,
+                        "cornerRadius": "14px",
+                        "paddingAll": "12px",
+                        "margin": "sm",
+                        "contents": [
+                            {"type": "text", "text": summary, "size": "xs", "color": "#3D2C4E", "wrap": True}
+                        ]
+                    },
+                    *sub_boxes[:3],
+                    *(
+                        [{
                             "type": "box",
                             "layout": "vertical",
-                            "margin": "md",
-                            "contents": sub_boxes
-                        }
-                    ] if sub_boxes else [] ),
-                    *( [
-                        {
-                            "type": "box",
-                            "layout": "vertical",
-                            "margin": "md",
-                            "backgroundColor": "#0f172a",
-                            "borderColor": "#334155",
-                            "borderWidth": "1px",
-                            "cornerRadius": "8px",
+                            "backgroundColor": "#F8FAFC",
+                            "cornerRadius": "12px",
                             "paddingAll": "10px",
-                            "contents": [
-                                {"type": "text", "text": "💡 เคล็ดลับเสริมดวงประจำวัน:", "weight": "bold", "size": "xxs", "color": "#38bdf8"},
-                                *action_tips
-                            ]
-                        }
-                    ] if action_tips else [] ),
-                    *( [
-                        {
-                            "type": "box",
-                            "layout": "vertical",
-                            "margin": "md",
-                            "contents": [
-                                {"type": "text", "text": "📌 ไฮไลต์ดาวเด่น:", "weight": "bold", "size": "xxs", "color": "#94a3b8"},
-                                *hl_contents
-                            ]
-                        }
-                    ] if hl_contents else [] )
+                            "margin": "sm",
+                            "contents": action_tips
+                        }] if action_tips else []
+                    )
                 ]
             },
             "footer": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#030712",
-                "paddingAll": "12px",
-                "spacing": "xs",
+                "backgroundColor": "#FFFBF7",
+                "paddingAll": "14px",
+                "spacing": "sm",
                 "contents": [
-                    {
-                        "type": "button",
-                        "style": "primary",
-                        "color": "#d97706",
-                        "height": "sm",
-                        "action": {
-                            "type": "postback" if pb_meta else "message",
-                            "label": "🔮 เลือกหมวดอื่น",
-                            "data": f"action=select_category{pb_meta}" if pb_meta else "เลือกหมวดอยากจะดูหมวดไหน",
-                            "displayText": "เลือกหมวดอยากจะดูหมวดไหน"
-                        }
-                    },
                     {
                         "type": "box",
                         "layout": "horizontal",
-                        "spacing": "xs",
+                        "spacing": "sm",
                         "contents": [
                             {
                                 "type": "button",
-                                "style": "secondary",
-                                "color": "#1e293b",
+                                "style": "primary",
+                                "color": "#F59E0B",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
-                                    "label": "🌟 สรุปดวงรวม",
+                                    "label": "🌟 ดูดวงรายวัน",
                                     "data": f"action=daily_summary{pb_meta}" if pb_meta else "สรุปดวงประจำวัน",
-                                    "displayText": "สรุปดวงประจำวัน"
+                                    "displayText": "ดูดวงรายวัน"
                                 },
                                 "flex": 1
                             },
                             {
                                 "type": "button",
                                 "style": "secondary",
-                                "color": "#065f46",
+                                "color": "#F3E8FF",
                                 "height": "sm",
                                 "action": {
                                     "type": "postback" if pb_meta else "message",
-                                    "label": "📊 สถิติ & กิมมิก",
-                                    "data": f"action=stats{pb_meta}" if pb_meta else "สถิติ",
-                                    "displayText": "สถิติดวงย้อนหลัง"
+                                    "label": "👕 สีเสื้อมงคล",
+                                    "data": f"action=lucky_colors{pb_meta}" if pb_meta else "สีเสื้อมงคล",
+                                    "displayText": "สีเสื้อมงคล"
                                 },
                                 "flex": 1
                             }
@@ -2164,7 +2076,7 @@ def build_poster_preview_flex(web_url: str = "https://plb-horoscope.vercel.app")
 
 
 def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a clean, calm, luxury Flex card for lucky numbers and lottery."""
+    """Build a cute Canva-pastel Flex card for lucky numbers and lottery."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     pb_meta = get_postback_meta(user) if user else ""
     lucky_info = horoscope.get("luckyInfo", {})
@@ -2191,11 +2103,10 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
     time_display = ausp_time.split("(")[0].strip() + " น." if "(" in ausp_time else ausp_time
     direction = lucky_info.get("luckyDirection", "ทิศใต้")
     
-    meter_color = "#10b981" if fortune_score >= 80 else ("#fbbf24" if fortune_score >= 65 else "#38bdf8")
+    meter_color = "#10B981" if fortune_score >= 80 else ("#F59E0B" if fortune_score >= 65 else "#8B5CF6")
 
-    # Concise astro roots
     astro_roots_contents = [
-        {"type": "text", "text": "🔮 ที่มาของเลขเด่นประจำงวด", "size": "xs", "color": "#94a3b8", "weight": "bold"}
+        {"type": "text", "text": "🔮 ที่มาของเลขเด่นประจำงวด", "size": "xs", "color": "#6D28D9", "weight": "bold"}
     ]
     if astro_roots:
         for r in astro_roots[:4]:
@@ -2203,34 +2114,39 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                 "type": "text",
                 "text": f"• เลข {r.get('num')}: {r.get('title')}",
                 "size": "xxs",
-                "color": "#cbd5e1",
+                "color": "#4A3B5C",
                 "wrap": True
             })
 
     status_label = "🎯 วันหวยออกวันนี้!" if is_draw_day else (period_short or "ประจำงวด")
-    status_color = "#fb7185" if is_draw_day else "#34d399"
-    card_title = f"🎰 เลขเด็ดเฉพาะดวงคุณ"
+    status_color = "#E11D48" if is_draw_day else "#047857"
     sub_title_text = f"คุณ {user_name} • ลัคนา{asc_name}"
     if period_title:
         sub_title_text += f"\n{period_title}"
 
-    token_labels = ["ลาภะจร", "ศรีงวดนี้", "วันหวย", "เร้นลับ"]
+    token_styles = [
+        ("#FFF4D9", "#FBBF24", "#B45309", "ลาภะจร"),
+        ("#F3ECFF", "#C4B5FD", "#6D28D9", "ศรีงวดนี้"),
+        ("#E0F2FE", "#7DD3FC", "#0369A1", "วันหวย"),
+        ("#FCE7F3", "#F9A8D4", "#BE185D", "เร้นลับ")
+    ]
     token_boxes = []
     for idx in range(4):
+        bg, bd, fg, lbl = token_styles[idx]
         token_boxes.append({
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#1e293b",
-            "cornerRadius": "12px",
+            "backgroundColor": bg,
+            "cornerRadius": "14px",
             "paddingAll": "8px",
             "flex": 1,
             "alignItems": "center",
             "justifyContent": "center",
-            "borderColor": "#fbbf24" if idx < 2 else "#334155",
-            "borderWidth": "1px",
+            "borderColor": bd,
+            "borderWidth": "1.5px",
             "contents": [
-                {"type": "text", "text": str(nums[idx]), "size": "xxl", "color": "#fde047" if idx < 2 else "#f8fafc", "weight": "bold"},
-                {"type": "text", "text": token_labels[idx], "size": "xxs", "color": "#94a3b8"}
+                {"type": "text", "text": str(nums[idx]), "size": "xxl", "color": fg, "weight": "bold"},
+                {"type": "text", "text": lbl, "size": "xxs", "color": "#6B5B7B"}
             ]
         })
 
@@ -2240,7 +2156,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         "header": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0b1120",
+            "backgroundColor": "#E2F9EF",
             "paddingAll": "18px",
             "contents": [
                 {
@@ -2248,14 +2164,14 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                     "layout": "horizontal",
                     "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": card_title, "weight": "bold", "color": "#fde047", "size": "md", "flex": 1},
+                        {"type": "text", "text": "🎰 เลขเด็ดเฉพาะดวงคุณ", "weight": "bold", "color": "#047857", "size": "md", "flex": 1},
                         {"type": "text", "text": status_label, "size": "xs", "color": status_color, "weight": "bold", "align": "end", "flex": 0}
                     ]
                 },
                 {
                     "type": "text",
                     "text": sub_title_text,
-                    "color": "#cbd5e1",
+                    "color": "#4A3B5C",
                     "size": "xs",
                     "margin": "xs",
                     "wrap": True
@@ -2265,20 +2181,22 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         "body": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0f172a",
+            "backgroundColor": "#FFFFFF",
             "paddingAll": "16px",
             "spacing": "md",
             "contents": [
-                # 1. 4 Prominent Clean Number Tokens (Main focus right at top!)
+                # 1. 4 Cute Pastel Number Stickers
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "14px",
-                    "paddingAll": "14px",
+                    "backgroundColor": "#FFFBF7",
+                    "borderColor": "#F3E8FF",
+                    "borderWidth": "1px",
+                    "cornerRadius": "16px",
+                    "paddingAll": "12px",
                     "spacing": "sm",
                     "contents": [
-                        {"type": "text", "text": "4 เลขเด่นเฉพาะดวงชะตา", "size": "xs", "color": "#cbd5e1", "weight": "bold", "align": "center"},
+                        {"type": "text", "text": "🍀 4 เลขเด่นเฉพาะดวงชะตา", "size": "xs", "color": "#3D2C4E", "weight": "bold", "align": "center"},
                         {
                             "type": "box",
                             "layout": "horizontal",
@@ -2287,7 +2205,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         }
                     ]
                 },
-                # 2. 2-Digits & 3-Digits Clean Split
+                # 2. Pastel 2-Digits & 3-Digits
                 {
                     "type": "box",
                     "layout": "horizontal",
@@ -2296,35 +2214,41 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         {
                             "type": "box",
                             "layout": "vertical",
-                            "backgroundColor": "#162033",
-                            "cornerRadius": "12px",
+                            "backgroundColor": "#EFF6FF",
+                            "borderColor": "#BFDBFE",
+                            "borderWidth": "1px",
+                            "cornerRadius": "14px",
                             "paddingAll": "12px",
                             "flex": 1,
                             "contents": [
-                                {"type": "text", "text": "🎯 เลข 2 ตัวเด่น", "size": "xs", "color": "#7dd3fc", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs", "wrap": True}
+                                {"type": "text", "text": "🎯 เลข 2 ตัวเด่น", "size": "xs", "color": "#0369A1", "weight": "bold"},
+                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#1E293B", "weight": "bold", "margin": "xs", "wrap": True}
                             ]
                         },
                         {
                             "type": "box",
                             "layout": "vertical",
-                            "backgroundColor": "#162033",
-                            "cornerRadius": "12px",
+                            "backgroundColor": "#FDF2F8",
+                            "borderColor": "#FBCFE8",
+                            "borderWidth": "1px",
+                            "cornerRadius": "14px",
                             "paddingAll": "12px",
                             "flex": 1,
                             "contents": [
-                                {"type": "text", "text": "💎 เลข 3 ตัวชุด", "size": "xs", "color": "#f9a8d4", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#ffffff", "weight": "bold", "margin": "xs", "wrap": True}
+                                {"type": "text", "text": "💎 เลข 3 ตัวชุด", "size": "xs", "color": "#BE185D", "weight": "bold"},
+                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#1E293B", "weight": "bold", "margin": "xs", "wrap": True}
                             ]
                         }
                     ]
                 },
-                # 3. Clean Fortune Score Bar
+                # 3. Clean Pastel Fortune Meter
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#ECFDF5",
+                    "borderColor": "#A7F3D0",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "contents": [
                         {
@@ -2332,7 +2256,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "layout": "horizontal",
                             "alignItems": "center",
                             "contents": [
-                                {"type": "text", "text": "ดัชนีเกณฑ์โชคลาภ", "size": "xs", "color": "#cbd5e1", "weight": "bold", "flex": 1},
+                                {"type": "text", "text": "✨ ดัชนีเกณฑ์โชคลาภ", "size": "xs", "color": "#065F46", "weight": "bold", "flex": 1},
                                 {"type": "text", "text": f"{fortune_score}%", "size": "lg", "color": meter_color, "weight": "bold"}
                             ]
                         },
@@ -2341,26 +2265,28 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "layout": "vertical",
                             "margin": "xs",
                             "contents": [
-                                make_progress_bar(fortune_score, fill_color=meter_color, bg_color="#0b1120", height="6px")
+                                make_progress_bar(fortune_score, fill_color=meter_color, bg_color="#D1FAE5", height="6px")
                             ]
                         },
-                        {"type": "text", "text": fortune_tier, "size": "xxs", "color": "#fde047", "margin": "xs", "wrap": True}
+                        {"type": "text", "text": fortune_tier, "size": "xxs", "color": "#047857", "margin": "xs", "wrap": True}
                     ]
                 },
                 # 4. Compact Time, Direction & Roots
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#FAF7FF",
+                    "borderColor": "#EDE9FE",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "spacing": "xs",
                     "contents": [
-                        {"type": "text", "text": f"⏰ ฤกษ์เปิดทรัพย์: {time_display}", "size": "xs", "color": "#f8fafc", "wrap": True},
-                        {"type": "text", "text": f"🧭 ทิศนำโชค: {direction}", "size": "xs", "color": "#cbd5e1", "wrap": True},
-                        {"type": "separator", "color": "#1e293b", "margin": "xs"},
+                        {"type": "text", "text": f"⏰ ฤกษ์เปิดทรัพย์: {time_display}", "size": "xs", "color": "#3D2C4E", "wrap": True},
+                        {"type": "text", "text": f"🧭 ทิศนำโชค: {direction}", "size": "xs", "color": "#4A3B5C", "wrap": True},
+                        {"type": "separator", "color": "#EDE9FE", "margin": "xs"},
                         *astro_roots_contents,
-                        {"type": "text", "text": f"💡 {fortune_advice}", "size": "xxs", "color": "#fde68a", "wrap": True, "margin": "xs"}
+                        {"type": "text", "text": f"💡 {fortune_advice}", "size": "xxs", "color": "#B45309", "wrap": True, "margin": "xs"}
                     ]
                 }
             ]
@@ -2368,7 +2294,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         "footer": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0b1120",
+            "backgroundColor": "#FFFBF7",
             "paddingAll": "14px",
             "spacing": "sm",
             "contents": [
@@ -2380,7 +2306,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         {
                             "type": "button",
                             "style": "primary",
-                            "color": "#d97706",
+                            "color": "#F59E0B",
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
@@ -2393,7 +2319,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         {
                             "type": "button",
                             "style": "primary",
-                            "color": "#4f46e5",
+                            "color": "#8B5CF6",
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
@@ -2408,7 +2334,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                 {
                     "type": "button",
                     "style": "secondary",
-                    "color": "#1e293b",
+                    "color": "#D1FAE5",
                     "height": "sm",
                     "action": {
                         "type": "uri",
@@ -2565,7 +2491,7 @@ def make_color_swatches_box(color_inputs, is_avoid: bool = False, web_url: str =
         }
 
 def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a clean, eye-friendly Flex card for daily lucky shirt colors."""
+    """Build a cute Canva-pastel Flex card for daily lucky shirt colors."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     pb_meta = get_postback_meta(user) if user else ""
     lucky_info = horoscope.get("luckyInfo", {})
@@ -2587,7 +2513,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
         "header": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0b1120",
+            "backgroundColor": "#F3ECFF",
             "paddingAll": "18px",
             "contents": [
                 {
@@ -2595,14 +2521,14 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
                     "layout": "horizontal",
                     "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": "👕 สีเสื้อมงคลวันนี้", "weight": "bold", "color": "#a5b4fc", "size": "md", "flex": 1},
-                        {"type": "text", "text": "มหาทักษา", "color": "#94a3b8", "size": "xs", "align": "end", "flex": 0}
+                        {"type": "text", "text": "👕 สีเสื้อมงคลวันนี้ ✨", "weight": "bold", "color": "#6D28D9", "size": "md", "flex": 1},
+                        {"type": "text", "text": "มหาทักษา", "color": "#7C3AED", "size": "xs", "align": "end", "flex": 0}
                     ]
                 },
                 {
                     "type": "text",
                     "text": f"คุณ {user_name} • ลัคนาราศี{asc_name}",
-                    "color": "#cbd5e1",
+                    "color": "#6B5B7B",
                     "size": "xs",
                     "margin": "xs",
                     "wrap": True
@@ -2612,66 +2538,74 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
         "body": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0f172a",
+            "backgroundColor": "#FFFFFF",
             "paddingAll": "16px",
             "spacing": "sm",
             "contents": [
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#EFF6FF",
+                    "borderColor": "#BFDBFE",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "contents": [
-                        {"type": "text", "text": "💼 การงาน & บารมี (เดช)", "size": "xs", "color": "#7dd3fc", "weight": "bold"},
+                        {"type": "text", "text": "💼 การงาน & บารมี (เดช)", "size": "xs", "color": "#0369A1", "weight": "bold"},
                         make_color_swatches_box(work_colors, is_avoid=False, web_url=web_url)
                     ]
                 },
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#ECFDF5",
+                    "borderColor": "#A7F3D0",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "contents": [
-                        {"type": "text", "text": "💰 การเงิน & โชคลาภ (ศรี)", "size": "xs", "color": "#6ee7b7", "weight": "bold"},
+                        {"type": "text", "text": "💰 การเงิน & โชคลาภ (ศรี)", "size": "xs", "color": "#047857", "weight": "bold"},
                         make_color_swatches_box(wealth_colors, is_avoid=False, web_url=web_url)
                     ]
                 },
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#FDF2F8",
+                    "borderColor": "#FBCFE8",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "contents": [
-                        {"type": "text", "text": "💖 เสน่ห์ & เมตตา (มนตรี)", "size": "xs", "color": "#f9a8d4", "weight": "bold"},
+                        {"type": "text", "text": "💖 เสน่ห์ & เมตตา (มนตรี)", "size": "xs", "color": "#BE185D", "weight": "bold"},
                         make_color_swatches_box(love_colors, is_avoid=False, web_url=web_url)
                     ]
                 },
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#1f1419",
-                    "cornerRadius": "12px",
-                    "paddingAll": "12px",
-                    "borderColor": "#7f1d1d",
+                    "backgroundColor": "#FFF1F2",
+                    "borderColor": "#FECDD3",
                     "borderWidth": "1px",
+                    "cornerRadius": "14px",
+                    "paddingAll": "12px",
                     "contents": [
-                        {"type": "text", "text": "⛔ สีกาลกิณี (ควรหลีกเลี่ยง)", "size": "xs", "color": "#fca5a5", "weight": "bold"},
+                        {"type": "text", "text": "⛔ สีกาลกิณี (ควรหลีกเลี่ยง)", "size": "xs", "color": "#BE123C", "weight": "bold"},
                         make_color_swatches_box(avoid_colors, is_avoid=True, web_url=web_url)
                     ]
                 },
                 {
                     "type": "box",
                     "layout": "vertical",
-                    "backgroundColor": "#162033",
-                    "cornerRadius": "12px",
+                    "backgroundColor": "#FFFBF5",
+                    "borderColor": "#FDE68A",
+                    "borderWidth": "1px",
+                    "cornerRadius": "14px",
                     "paddingAll": "12px",
                     "spacing": "xs",
                     "contents": [
-                        {"type": "text", "text": f"💎 ของมงคล: {amulet}", "size": "xxs", "color": "#cbd5e1", "wrap": True},
-                        {"type": "text", "text": f"🕊️ เสริมดวง: {good_deed}", "size": "xxs", "color": "#94a3b8", "wrap": True}
+                        {"type": "text", "text": f"💎 ของมงคล: {amulet}", "size": "xxs", "color": "#4A3B5C", "wrap": True},
+                        {"type": "text", "text": f"🕊️ เสริมดวง: {good_deed}", "size": "xxs", "color": "#6B5B7B", "wrap": True}
                     ]
                 }
             ]
@@ -2679,7 +2613,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
         "footer": {
             "type": "box",
             "layout": "vertical",
-            "backgroundColor": "#0b1120",
+            "backgroundColor": "#FFFBF7",
             "paddingAll": "14px",
             "spacing": "sm",
             "contents": [
@@ -2691,7 +2625,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
                         {
                             "type": "button",
                             "style": "primary",
-                            "color": "#d97706",
+                            "color": "#F59E0B",
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
@@ -2704,7 +2638,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
                         {
                             "type": "button",
                             "style": "primary",
-                            "color": "#059669",
+                            "color": "#10B981",
                             "height": "sm",
                             "action": {
                                 "type": "postback" if pb_meta else "message",
@@ -2719,7 +2653,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
                 {
                     "type": "button",
                     "style": "secondary",
-                    "color": "#1e293b",
+                    "color": "#EDE9FE",
                     "height": "sm",
                     "action": {
                         "type": "uri",
@@ -2733,7 +2667,7 @@ def build_lucky_colors_flex(user: dict, horoscope: dict, web_url: str = "https:/
 
     return {
         "type": "flex",
-        "altText": "👕 ตารางสีเสื้อมงคลประจำวัน เสริมงาน-การเงิน-เสน่ห์ ✨",
+        "altText": "👕 สีเสื้อมงคลวันนี้ เสริมงาน-การเงิน-เสน่ห์ ✨",
         "contents": bubble,
         "quickReply": get_category_quick_reply()
     }
