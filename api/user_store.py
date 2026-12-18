@@ -4,14 +4,12 @@
 User Store for LINE OA & Web Thai Astrology App
 Handles persistent storage of user birth charts and transit locations.
 
-Storage Hierarchy (Vercel Serverless Optimized — Zero Extra Dependencies):
-  1. Upstash Redis / Vercel KV (REST API) — Permanent, ~15-30ms across all Vercel instances!
-     Auto-detects:
-       - UPSTASH_REDIS_REST_URL & UPSTASH_REDIS_REST_TOKEN
-       - KV_REST_API_URL & KV_REST_API_TOKEN
-  2. Fast 5-second per-user in-memory cache (avoids duplicate reads within one webhook turn)
-  3. Local JSON / /tmp fallback when Redis env vars are not configured
-  4. Optional non-blocking Google Sheets Webhook sync
+Storage Hierarchy (Vercel Serverless Optimized):
+  1. Standard Redis via REDIS_URL (Vercel Marketplace Redis / Redis Cloud / Upstash TCP)
+  2. Upstash Redis / Vercel KV REST API (UPSTASH_REDIS_REST_URL / KV_REST_API_URL)
+  3. Fast 5-second per-user in-memory cache (avoids duplicate reads within one webhook turn)
+  4. Local JSON / /tmp fallback when no Redis env vars are configured
+  5. Optional non-blocking Google Sheets Webhook backup
 """
 
 import json
@@ -21,6 +19,11 @@ import datetime
 import tempfile
 import urllib.request
 import urllib.error
+
+try:
+    import redis as _redis_pkg
+except ImportError:
+    _redis_pkg = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TMP_USERS_FILE = os.path.join(tempfile.gettempdir(), "line_users.json")
@@ -32,16 +35,53 @@ REDIS_KEY_PREFIX = "plb:user:"
 REDIS_INDEX_KEY = "plb:users:index"
 MEMORY_CACHE_TTL_SEC = 5.0
 
-# In-memory cache for fast intra-request lookup
+# In-memory cache & singleton Redis TCP client
 _USER_CACHE = {}
 _CACHE_TIMESTAMPS = {}
+_REDIS_TCP_CLIENT = None
+_REDIS_TCP_URL_USED = ""
 
 
 # ==============================================================================
-# UPSTASH REDIS / VERCEL KV REST CLIENT (Pure Stdlib — Zero pip packages!)
+# 1. STANDARD REDIS TCP/TLS CLIENT (REDIS_URL via redis-py)
 # ==============================================================================
-def _get_redis_credentials():
-    # 1. Check standard Upstash & Vercel KV env names
+def _get_redis_tcp_url() -> str:
+    url = (os.environ.get("REDIS_URL") or os.environ.get("KV_URL") or "").strip()
+    if not url:
+        for k, v in os.environ.items():
+            ku = k.upper()
+            if (ku.endswith("_REDIS_URL") or ku.endswith("_KV_URL")) and (v.startswith("redis://") or v.startswith("rediss://")):
+                url = v.strip()
+                break
+    return url
+
+
+def _get_tcp_client():
+    global _REDIS_TCP_CLIENT, _REDIS_TCP_URL_USED
+    url = _get_redis_tcp_url()
+    if not url or _redis_pkg is None:
+        return None
+    if _REDIS_TCP_CLIENT is not None and _REDIS_TCP_URL_USED == url:
+        return _REDIS_TCP_CLIENT
+    try:
+        kwargs = {
+            "decode_responses": True,
+            "socket_timeout": 3.0,
+            "socket_connect_timeout": 3.0,
+            "retry_on_timeout": True
+        }
+        _REDIS_TCP_CLIENT = _redis_pkg.from_url(url, **kwargs)
+        _REDIS_TCP_URL_USED = url
+        return _REDIS_TCP_CLIENT
+    except Exception as e:
+        print(f"[UserStore/RedisTCP] Init error: {e}")
+        return None
+
+
+# ==============================================================================
+# 2. UPSTASH REDIS / VERCEL KV REST CLIENT (Pure Stdlib)
+# ==============================================================================
+def _get_redis_rest_credentials():
     url = (
         os.environ.get("UPSTASH_REDIS_REST_URL")
         or os.environ.get("KV_REST_API_URL")
@@ -53,7 +93,6 @@ def _get_redis_credentials():
         or ""
     ).strip()
 
-    # 2. Auto-detect custom-prefixed Vercel Storage env vars (e.g. MYAPP_KV_REST_API_URL / *_REDIS_REST_URL)
     if not (url and token):
         for k, v in os.environ.items():
             ku = k.upper()
@@ -67,14 +106,17 @@ def _get_redis_credentials():
     return url, token
 
 
-def _redis_enabled() -> bool:
-    url, token = _get_redis_credentials()
+def _redis_rest_enabled() -> bool:
+    url, token = _get_redis_rest_credentials()
     return bool(url and token)
 
 
-def _redis_cmd(command: list, timeout: float = 3.0):
-    """Execute a single Redis command via Upstash REST API."""
-    url, token = _get_redis_credentials()
+def _redis_enabled() -> bool:
+    return bool(_get_tcp_client() is not None or _redis_rest_enabled())
+
+
+def _redis_rest_cmd(command: list, timeout: float = 3.0):
+    url, token = _get_redis_rest_credentials()
     if not url or not token:
         return None
     try:
@@ -92,13 +134,12 @@ def _redis_cmd(command: list, timeout: float = 3.0):
             body = json.loads(resp.read().decode("utf-8"))
             return body.get("result")
     except Exception as e:
-        print(f"[UserStore/Redis] Command {command[0] if command else ''} error: {e}")
+        print(f"[UserStore/RedisREST] Command {command[0] if command else ''} error: {e}")
         return None
 
 
-def _redis_pipeline(commands: list, timeout: float = 3.5):
-    """Execute multiple Redis commands in a single HTTP round-trip via Upstash /pipeline."""
-    url, token = _get_redis_credentials()
+def _redis_rest_pipeline(commands: list, timeout: float = 3.5):
+    url, token = _get_redis_rest_credentials()
     if not url or not token:
         return None
     try:
@@ -115,44 +156,95 @@ def _redis_pipeline(commands: list, timeout: float = 3.5):
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
-        print(f"[UserStore/Redis] Pipeline error: {e}")
+        print(f"[UserStore/RedisREST] Pipeline error: {e}")
         return None
 
 
+# ==============================================================================
+# UNIFIED REDIS OPERATIONS (TCP REDIS_URL preferred -> Upstash REST fallback)
+# ==============================================================================
 def _redis_get_user(line_user_id: str):
-    if not _redis_enabled() or not line_user_id:
+    if not line_user_id:
         return None
-    raw = _redis_cmd(["GET", f"{REDIS_KEY_PREFIX}{line_user_id}"])
-    if not raw:
-        return None
-    try:
-        prof = json.loads(raw) if isinstance(raw, str) else raw
-        if isinstance(prof, dict):
-            return prof
-    except Exception as e:
-        print(f"[UserStore/Redis] JSON parse error for {line_user_id}: {e}")
+    key = f"{REDIS_KEY_PREFIX}{line_user_id}"
+
+    # Path A: TCP Redis (REDIS_URL)
+    client = _get_tcp_client()
+    if client is not None:
+        try:
+            raw = client.get(key)
+            if raw:
+                prof = json.loads(raw) if isinstance(raw, str) else raw
+                if isinstance(prof, dict):
+                    return prof
+            return None
+        except Exception as e:
+            print(f"[UserStore/RedisTCP] GET error: {e}")
+
+    # Path B: Upstash REST
+    if _redis_rest_enabled():
+        raw = _redis_rest_cmd(["GET", key])
+        if raw:
+            try:
+                prof = json.loads(raw) if isinstance(raw, str) else raw
+                if isinstance(prof, dict):
+                    return prof
+            except Exception as e:
+                print(f"[UserStore/RedisREST] JSON parse error: {e}")
     return None
 
 
 def _redis_set_user(line_user_id: str, profile: dict) -> bool:
-    if not _redis_enabled() or not line_user_id or not isinstance(profile, dict):
+    if not line_user_id or not isinstance(profile, dict):
         return False
+    key = f"{REDIS_KEY_PREFIX}{line_user_id}"
     payload_str = json.dumps(profile, ensure_ascii=False)
-    res = _redis_pipeline([
-        ["SET", f"{REDIS_KEY_PREFIX}{line_user_id}", payload_str],
-        ["SADD", REDIS_INDEX_KEY, line_user_id]
-    ])
-    return res is not None
+
+    # Path A: TCP Redis (REDIS_URL)
+    client = _get_tcp_client()
+    if client is not None:
+        try:
+            pipe = client.pipeline()
+            pipe.set(key, payload_str)
+            pipe.sadd(REDIS_INDEX_KEY, line_user_id)
+            pipe.execute()
+            return True
+        except Exception as e:
+            print(f"[UserStore/RedisTCP] SET error: {e}")
+
+    # Path B: Upstash REST
+    if _redis_rest_enabled():
+        res = _redis_rest_pipeline([
+            ["SET", key, payload_str],
+            ["SADD", REDIS_INDEX_KEY, line_user_id]
+        ])
+        return res is not None
+    return False
 
 
 def _redis_delete_user(line_user_id: str) -> bool:
-    if not _redis_enabled() or not line_user_id:
+    if not line_user_id:
         return False
-    res = _redis_pipeline([
-        ["DEL", f"{REDIS_KEY_PREFIX}{line_user_id}"],
-        ["SREM", REDIS_INDEX_KEY, line_user_id]
-    ])
-    return res is not None
+    key = f"{REDIS_KEY_PREFIX}{line_user_id}"
+
+    client = _get_tcp_client()
+    if client is not None:
+        try:
+            pipe = client.pipeline()
+            pipe.delete(key)
+            pipe.srem(REDIS_INDEX_KEY, line_user_id)
+            pipe.execute()
+            return True
+        except Exception as e:
+            print(f"[UserStore/RedisTCP] DEL error: {e}")
+
+    if _redis_rest_enabled():
+        res = _redis_rest_pipeline([
+            ["DEL", key],
+            ["SREM", REDIS_INDEX_KEY, line_user_id]
+        ])
+        return res is not None
+    return False
 
 
 def get_storage_status() -> dict:
@@ -161,35 +253,71 @@ def get_storage_status() -> dict:
         k for k in os.environ.keys()
         if any(tag in k.upper() for tag in ("REDIS", "UPSTASH", "KV_"))
     ])
-    if not _redis_enabled():
+
+    # Check TCP Redis (REDIS_URL)
+    tcp_url = _get_redis_tcp_url()
+    if tcp_url:
+        if _redis_pkg is None:
+            return {
+                "storage": "redis_tcp",
+                "persistent": False,
+                "connected": False,
+                "detected_env_keys": detected_keys,
+                "error": "redis Python package not installed"
+            }
+        client = _get_tcp_client()
+        if client is not None:
+            try:
+                pong = client.ping()
+                user_count = client.scard(REDIS_INDEX_KEY)
+                return {
+                    "storage": "redis_tcp",
+                    "persistent": True,
+                    "connected": bool(pong),
+                    "ping": "PONG" if pong else str(pong),
+                    "registered_users": int(user_count or 0),
+                    "detected_env_keys": detected_keys
+                }
+            except Exception as e:
+                return {
+                    "storage": "redis_tcp",
+                    "persistent": False,
+                    "connected": False,
+                    "detected_env_keys": detected_keys,
+                    "error": str(e)
+                }
+
+    # Check Upstash REST
+    if _redis_rest_enabled():
+        res = _redis_rest_pipeline([
+            ["PING"],
+            ["SCARD", REDIS_INDEX_KEY]
+        ])
+        if isinstance(res, list) and len(res) >= 2:
+            ping_val = res[0].get("result")
+            user_count = res[1].get("result", 0)
+            return {
+                "storage": "upstash_redis_rest",
+                "persistent": True,
+                "connected": (ping_val == "PONG"),
+                "ping": ping_val,
+                "registered_users": user_count,
+                "detected_env_keys": detected_keys
+            }
         return {
-            "storage": "local_ephemeral_fallback",
+            "storage": "upstash_redis_rest",
             "persistent": False,
             "connected": False,
             "detected_env_keys": detected_keys,
-            "hint": "กรุณาเชื่อมต่อ Upstash Redis บน Vercel (Storage -> Upstash Redis) เพื่อให้จำดวง User ถาวร 100%"
+            "error": "Could not reach Upstash Redis REST endpoint."
         }
-    res = _redis_pipeline([
-        ["PING"],
-        ["SCARD", REDIS_INDEX_KEY]
-    ])
-    if isinstance(res, list) and len(res) >= 2:
-        ping_val = res[0].get("result")
-        user_count = res[1].get("result", 0)
-        return {
-            "storage": "upstash_redis",
-            "persistent": True,
-            "connected": (ping_val == "PONG"),
-            "ping": ping_val,
-            "registered_users": user_count,
-            "detected_env_keys": detected_keys
-        }
+
     return {
-        "storage": "upstash_redis",
+        "storage": "local_ephemeral_fallback",
         "persistent": False,
         "connected": False,
         "detected_env_keys": detected_keys,
-        "error": "Could not reach Upstash Redis REST endpoint. Please verify URL and Token."
+        "hint": "กรุณาเชื่อมต่อ Redis บน Vercel (Storage -> Redis) เพื่อให้จำดวง User ถาวร 100%"
     }
 
 
@@ -230,7 +358,6 @@ def _save_cache():
             pass
 
 
-# Initialize local cache on module load
 _load_cache()
 
 
@@ -238,7 +365,7 @@ _load_cache()
 # PUBLIC USER STORE API
 # ==============================================================================
 def get_user(line_user_id: str, force_remote: bool = False):
-    """Retrieve user birth profile and transit location by LINE User ID (Upstash Redis first)."""
+    """Retrieve user birth profile and transit location by LINE User ID (Redis first)."""
     if not line_user_id:
         return None
 
@@ -246,7 +373,6 @@ def get_user(line_user_id: str, force_remote: bool = False):
     cached = _USER_CACHE.get(line_user_id)
     cached_ts = _CACHE_TIMESTAMPS.get(line_user_id, 0.0)
 
-    # Fast intra-request cache hit (valid for 5 seconds)
     if (
         not force_remote
         and cached
@@ -255,7 +381,6 @@ def get_user(line_user_id: str, force_remote: bool = False):
     ):
         return cached
 
-    # Try persistent Upstash Redis first (survives all Vercel cold starts & deployments!)
     if _redis_enabled():
         remote_prof = _redis_get_user(line_user_id)
         if remote_prof:
@@ -263,7 +388,6 @@ def get_user(line_user_id: str, force_remote: bool = False):
             _CACHE_TIMESTAMPS[line_user_id] = now_ts
             return remote_prof
 
-    # Fallback to local JSON cache
     if line_user_id not in _USER_CACHE:
         _load_cache()
     return _USER_CACHE.get(line_user_id)
@@ -330,7 +454,7 @@ def get_rank_title(check_count: int = 1, streak: int = 1, xp: int = 0) -> dict:
 
 
 def save_user(line_user_id: str, data: dict):
-    """Save or update user profile permanently in Upstash Redis + local cache."""
+    """Save or update user profile permanently in Redis + local cache."""
     if not line_user_id:
         return False
     
@@ -413,16 +537,13 @@ def save_user(line_user_id: str, data: dict):
     _CACHE_TIMESTAMPS[line_user_id] = time.time()
     _save_cache()
 
-    # Synchronously persist to Upstash Redis (~15-30ms) so Vercel never drops the write!
     _redis_set_user(line_user_id, updated_profile)
-    
-    # Optional non-blocking Google Sheets backup
     _sync_to_google_sheet("register", updated_profile)
     return updated_profile
 
 
 def delete_user(line_user_id: str) -> bool:
-    """Permanently delete a user's saved birth profile from Upstash Redis & cache (PDPA right-to-delete)."""
+    """Permanently delete a user's saved birth profile from Redis & cache (PDPA right-to-delete)."""
     if not line_user_id:
         return False
     _USER_CACHE.pop(line_user_id, None)
@@ -493,7 +614,6 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
     _CACHE_TIMESTAMPS[line_user_id] = time.time()
     _save_cache()
 
-    # Only persist registered profiles to Upstash Redis so we never store blank placeholders
     if user.get("registered", False):
         _redis_set_user(line_user_id, user)
         _sync_to_google_sheet("check_stats", user)
@@ -501,7 +621,7 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
 
 
 def update_transit_location(line_user_id: str, transit_province: str, transit_district: str = ""):
-    """Update current transit location for the user and persist to Upstash Redis."""
+    """Update current transit location for the user and persist to Redis."""
     user = get_user(line_user_id, force_remote=True)
     if not user:
         return save_user(line_user_id, {
@@ -550,14 +670,34 @@ def _sync_to_google_sheet(action_type: str, data: dict):
 
 
 def get_all_users() -> dict:
-    """Return dictionary of all registered users (merges Upstash Redis + local cache)."""
+    """Return dictionary of all registered users (merges Redis + local cache)."""
     _load_cache()
-    if _redis_enabled():
-        uids = _redis_cmd(["SMEMBERS", REDIS_INDEX_KEY])
+
+    client = _get_tcp_client()
+    if client is not None:
+        try:
+            uids = list(client.smembers(REDIS_INDEX_KEY) or [])
+            if uids:
+                keys = [f"{REDIS_KEY_PREFIX}{uid}" for uid in uids if uid]
+                vals = client.mget(keys)
+                for uid, raw in zip(uids, vals):
+                    if raw:
+                        try:
+                            prof = json.loads(raw) if isinstance(raw, str) else raw
+                            if isinstance(prof, dict):
+                                _USER_CACHE[uid] = prof
+                        except Exception:
+                            pass
+            return dict(_USER_CACHE)
+        except Exception as e:
+            print(f"[UserStore/RedisTCP] get_all_users error: {e}")
+
+    if _redis_rest_enabled():
+        uids = _redis_rest_cmd(["SMEMBERS", REDIS_INDEX_KEY])
         if isinstance(uids, list) and uids:
             keys = [f"{REDIS_KEY_PREFIX}{uid}" for uid in uids if uid]
             if keys:
-                vals = _redis_cmd(["MGET"] + keys)
+                vals = _redis_rest_cmd(["MGET"] + keys)
                 if isinstance(vals, list):
                     for uid, raw in zip(uids, vals):
                         if raw:

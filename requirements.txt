@@ -1,3 +1,2 @@
 # PLB Horoscope - Python Requirements
-# Pure Python Standard Library (math, datetime, json, urllib, http.server)
-# No external dependencies required.
+redis>=5.0.0
