@@ -347,7 +347,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
     health = cats.get("health", {})
     
     lucky = horoscope.get("luckyInfo", {})
-    lucky_nums = " - ".join([str(n) for n in (lucky.get("luckyNumbers") or lucky.get("numbers") or [1, 5, 9, 8])[:4]])
+    lucky_nums = " - ".join([str(n) for n in (lucky.get("luckyNumbers") or lucky.get("numbers") or [9, 5, 8])[:3]])
     ausp_colors = lucky.get("auspiciousColors", {})
     work_col = (ausp_colors.get("work") or ["ทองคำ"])[0]
     wealth_col = (ausp_colors.get("wealth") or ["เขียวมรกต"])[0]
@@ -2076,21 +2076,25 @@ def build_poster_preview_flex(web_url: str = "https://plb-horoscope.vercel.app")
 
 
 def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https://plb-horoscope.vercel.app") -> dict:
-    """Build a cute Canva-pastel Flex card for lucky numbers and lottery."""
+    """Build a cute Canva-pastel 3-Digit Precision Lottery Flex card (งวด 1 & 16)."""
     web_url = web_url or "https://plb-horoscope.vercel.app"
     pb_meta = get_postback_meta(user) if user else ""
     lucky_info = horoscope.get("luckyInfo", {})
-    nums = lucky_info.get("luckyNumbers", [9, 5, 1, 8])
-    if len(nums) < 4:
-        nums = [9, 5, 1, 8]
-    
+    nums = (lucky_info.get("luckyNumbers") or [9, 5, 8])[:3]
+    while len(nums) < 3:
+        nums.append((nums[-1] + 2) % 10 if nums else 9)
+
     user_name = user.get("name", "ผู้ใช้") if user else "ผู้ใช้"
     asc_name = horoscope.get("natalChart", {}).get("ascendant", {}).get("signName", "เมษ")
-    
-    two_digits = lucky_info.get("twoDigits") or [f"{nums[0]}{nums[1]}", f"{nums[1]}{nums[2]}", f"{nums[2]}{nums[3]}", f"{nums[0]}{nums[3]}"]
-    three_digits = lucky_info.get("threeDigits") or [f"{nums[0]}{nums[1]}{nums[2]}", f"{nums[1]}{nums[2]}{nums[3]}"]
-    
-    fortune_score = lucky_info.get("fortuneScore", 75)
+
+    run_main = lucky_info.get("runningNumber", nums[0])
+    run_bak = lucky_info.get("runningBackup", nums[1])
+    two_digits = lucky_info.get("twoDigits") or [f"{nums[0]}{nums[1]}", f"{nums[0]}{nums[2]}", f"{nums[1]}{nums[2]}"]
+    two_digits_rev = lucky_info.get("twoDigitsReversed") or [f"{nums[1]}{nums[0]}", f"{nums[2]}{nums[0]}", f"{nums[2]}{nums[1]}"]
+    three_digits = lucky_info.get("threeDigits") or [f"{nums[0]}{nums[1]}{nums[2]}", f"{nums[1]}{nums[0]}{nums[2]}"]
+    draw_chart_summary = lucky_info.get("drawChartSummary", "")
+
+    fortune_score = lucky_info.get("fortuneScore", 78)
     fortune_tier = lucky_info.get("fortuneTier", "✨ โชคลาภโดดเด่นมีลุ้น")
     fortune_advice = lucky_info.get("fortuneAdvice", "เสี่ยงโชคตามกำลังทรัพย์ ไม่โลภเกินตัว")
     astro_roots = lucky_info.get("personalAstroRoots", [])
@@ -2102,51 +2106,58 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
     ausp_time = lucky_info.get("auspiciousTime", "ช่วงเช้า 09:00 - 11:00 น.")
     time_display = ausp_time.split("(")[0].strip() + " น." if "(" in ausp_time else ausp_time
     direction = lucky_info.get("luckyDirection", "ทิศใต้")
-    
+
     meter_color = "#10B981" if fortune_score >= 80 else ("#F59E0B" if fortune_score >= 65 else "#8B5CF6")
 
     astro_roots_contents = [
-        {"type": "text", "text": "🔮 ที่มาของเลขเด่นประจำงวด", "size": "xs", "color": "#6D28D9", "weight": "bold"}
+        {"type": "text", "text": "🔮 วิเคราะห์โหราศาสตร์ทั้ง 3 หลัก", "size": "xs", "color": "#6D28D9", "weight": "bold"}
     ]
-    if astro_roots:
-        for r in astro_roots[:4]:
-            astro_roots_contents.append({
-                "type": "text",
-                "text": f"• เลข {r.get('num')}: {r.get('title')}",
-                "size": "xxs",
-                "color": "#4A3B5C",
-                "wrap": True
-            })
+    if draw_chart_summary:
+        astro_roots_contents.append({
+            "type": "text",
+            "text": f"🪐 {draw_chart_summary}",
+            "size": "xxs",
+            "color": "#7C6F8C",
+            "wrap": True
+        })
+    for r in astro_roots[:3]:
+        astro_roots_contents.append({
+            "type": "text",
+            "text": f"• เลข {r.get('num')}: {r.get('desc')}",
+            "size": "xxs",
+            "color": "#4A3B5C",
+            "wrap": True
+        })
 
     status_label = "🎯 วันหวยออกวันนี้!" if is_draw_day else (period_short or "ประจำงวด")
     status_color = "#E11D48" if is_draw_day else "#047857"
-    sub_title_text = f"คุณ {user_name} • ลัคนา{asc_name}"
+    sub_title_text = f"คุณ {user_name} • ลัคนาราศี{asc_name}"
     if period_title:
         sub_title_text += f"\n{period_title}"
 
+    # 3 Big Cute Canva Pastel Number Stickers!
     token_styles = [
-        ("#FFF4D9", "#FBBF24", "#B45309", "ลาภะจร"),
-        ("#F3ECFF", "#C4B5FD", "#6D28D9", "ศรีงวดนี้"),
-        ("#E0F2FE", "#7DD3FC", "#0369A1", "วันหวย"),
-        ("#FCE7F3", "#F9A8D4", "#BE185D", "เร้นลับ")
+        ("#FFF4D9", "#F59E0B", "#B45309", "🔥 วิ่งเด่น"),
+        ("#F3ECFF", "#A78BFA", "#6D28D9", "💰 คู่ลาภะ"),
+        ("#E0F2FE", "#38BDF8", "#0369A1", "✨ เสริมดวง")
     ]
     token_boxes = []
-    for idx in range(4):
+    for idx in range(3):
         bg, bd, fg, lbl = token_styles[idx]
         token_boxes.append({
             "type": "box",
             "layout": "vertical",
             "backgroundColor": bg,
-            "cornerRadius": "14px",
-            "paddingAll": "8px",
+            "cornerRadius": "16px",
+            "paddingAll": "10px",
             "flex": 1,
             "alignItems": "center",
             "justifyContent": "center",
             "borderColor": bd,
-            "borderWidth": "1.5px",
+            "borderWidth": "2px" if idx == 0 else "1.5px",
             "contents": [
-                {"type": "text", "text": str(nums[idx]), "size": "xxl", "color": fg, "weight": "bold"},
-                {"type": "text", "text": lbl, "size": "xxs", "color": "#6B5B7B"}
+                {"type": "text", "text": str(nums[idx]), "size": "3xl", "color": fg, "weight": "bold"},
+                {"type": "text", "text": lbl, "size": "xxs", "color": "#5B4E6D", "weight": "bold", "margin": "xs"}
             ]
         })
 
@@ -2164,7 +2175,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                     "layout": "horizontal",
                     "alignItems": "center",
                     "contents": [
-                        {"type": "text", "text": "🎰 เลขเด็ดเฉพาะดวงคุณ", "weight": "bold", "color": "#047857", "size": "md", "flex": 1},
+                        {"type": "text", "text": "🎰 เลขเด็ด 3 หลักเน้น ๆ", "weight": "bold", "color": "#047857", "size": "md", "flex": 1},
                         {"type": "text", "text": status_label, "size": "xs", "color": status_color, "weight": "bold", "align": "end", "flex": 0}
                     ]
                 },
@@ -2185,27 +2196,41 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
             "paddingAll": "16px",
             "spacing": "md",
             "contents": [
-                # 1. 4 Cute Pastel Number Stickers
+                # 1. 3 Core Precision Digits (Canva Pastel Stickers)
                 {
                     "type": "box",
                     "layout": "vertical",
                     "backgroundColor": "#FFFBF7",
-                    "borderColor": "#F3E8FF",
+                    "borderColor": "#E9D5FF",
                     "borderWidth": "1px",
                     "cornerRadius": "16px",
                     "paddingAll": "12px",
                     "spacing": "sm",
                     "contents": [
-                        {"type": "text", "text": "🍀 4 เลขเด่นเฉพาะดวงชะตา", "size": "xs", "color": "#3D2C4E", "weight": "bold", "align": "center"},
+                        {"type": "text", "text": f"🍀 3 หลักคัดเน้นประจำ{period_short or 'งวดนี้'} (ลัคนา{asc_name})", "size": "xs", "color": "#3D2C4E", "weight": "bold", "align": "center"},
                         {
                             "type": "box",
                             "layout": "horizontal",
                             "spacing": "sm",
                             "contents": token_boxes
+                        },
+                        {
+                            "type": "box",
+                            "layout": "horizontal",
+                            "backgroundColor": "#FFF4D9",
+                            "cornerRadius": "99px",
+                            "paddingStart": "12px",
+                            "paddingEnd": "12px",
+                            "paddingTop": "5px",
+                            "paddingBottom": "5px",
+                            "justifyContent": "center",
+                            "contents": [
+                                {"type": "text", "text": f"🔥 เลขวิ่ง / รูด (บน-ล่าง):  เด่น {run_main}   •   รอง {run_bak}", "size": "xs", "color": "#B45309", "weight": "bold", "align": "center"}
+                            ]
                         }
                     ]
                 },
-                # 2. Pastel 2-Digits & 3-Digits
+                # 2. Actionable 2-Digit & 3-Digit Betting Cards
                 {
                     "type": "box",
                     "layout": "horizontal",
@@ -2221,8 +2246,9 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "paddingAll": "12px",
                             "flex": 1,
                             "contents": [
-                                {"type": "text", "text": "🎯 เลข 2 ตัวเด่น", "size": "xs", "color": "#0369A1", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(two_digits), "size": "sm", "color": "#1E293B", "weight": "bold", "margin": "xs", "wrap": True}
+                                {"type": "text", "text": "🎯 2 ตัวเน้น (3 คู่)", "size": "xs", "color": "#0369A1", "weight": "bold"},
+                                {"type": "text", "text": " • ".join(two_digits), "size": "md", "color": "#1E293B", "weight": "bold", "margin": "xs", "wrap": True},
+                                {"type": "text", "text": f"กันกลับ: {' • '.join(two_digits_rev)}", "size": "xxs", "color": "#64748B", "margin": "xs", "wrap": True}
                             ]
                         },
                         {
@@ -2235,13 +2261,14 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "paddingAll": "12px",
                             "flex": 1,
                             "contents": [
-                                {"type": "text", "text": "💎 เลข 3 ตัวชุด", "size": "xs", "color": "#BE185D", "weight": "bold"},
-                                {"type": "text", "text": " • ".join(three_digits), "size": "sm", "color": "#1E293B", "weight": "bold", "margin": "xs", "wrap": True}
+                                {"type": "text", "text": "💎 3 ตัวตรง-โต๊ด", "size": "xs", "color": "#BE185D", "weight": "bold"},
+                                {"type": "text", "text": three_digits[0], "size": "xl", "color": "#9D174D", "weight": "bold", "margin": "xs"},
+                                {"type": "text", "text": f"ตัวกัน: {three_digits[1]}" if len(three_digits) > 1 else "ตรง-โต๊ดเน้นชุดเดียว", "size": "xxs", "color": "#64748B", "margin": "xs"}
                             ]
                         }
                     ]
                 },
-                # 3. Clean Pastel Fortune Meter
+                # 3. Draw Fortune Meter
                 {
                     "type": "box",
                     "layout": "vertical",
@@ -2256,7 +2283,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                             "layout": "horizontal",
                             "alignItems": "center",
                             "contents": [
-                                {"type": "text", "text": "✨ ดัชนีเกณฑ์โชคลาภ", "size": "xs", "color": "#065F46", "weight": "bold", "flex": 1},
+                                {"type": "text", "text": f"✨ เกณฑ์ถูกรางวัล ({period_short or 'งวดนี้'})", "size": "xs", "color": "#065F46", "weight": "bold", "flex": 1},
                                 {"type": "text", "text": f"{fortune_score}%", "size": "lg", "color": meter_color, "weight": "bold"}
                             ]
                         },
@@ -2271,7 +2298,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                         {"type": "text", "text": fortune_tier, "size": "xxs", "color": "#047857", "margin": "xs", "wrap": True}
                     ]
                 },
-                # 4. Compact Time, Direction & Roots
+                # 4. Astrological Proof + Time & Direction
                 {
                     "type": "box",
                     "layout": "vertical",
@@ -2282,10 +2309,10 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
                     "paddingAll": "12px",
                     "spacing": "xs",
                     "contents": [
-                        {"type": "text", "text": f"⏰ ฤกษ์เปิดทรัพย์: {time_display}", "size": "xs", "color": "#3D2C4E", "wrap": True},
-                        {"type": "text", "text": f"🧭 ทิศนำโชค: {direction}", "size": "xs", "color": "#4A3B5C", "wrap": True},
-                        {"type": "separator", "color": "#EDE9FE", "margin": "xs"},
                         *astro_roots_contents,
+                        {"type": "separator", "color": "#EDE9FE", "margin": "xs"},
+                        {"type": "text", "text": f"⏰ ฤกษ์ซื้อสลาก: {time_display}", "size": "xxs", "color": "#3D2C4E", "wrap": True},
+                        {"type": "text", "text": f"🧭 ทิศนำโชค: {direction}", "size": "xxs", "color": "#4A3B5C", "wrap": True},
                         {"type": "text", "text": f"💡 {fortune_advice}", "size": "xxs", "color": "#B45309", "wrap": True, "margin": "xs"}
                     ]
                 }
@@ -2346,7 +2373,7 @@ def build_lucky_numbers_flex(user: dict, horoscope: dict, web_url: str = "https:
         }
     }
 
-    alt_text_str = f"🎰 เลขเด็ด {period_short}: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨" if period_short else f"🎰 เลขเด็ดเฉพาะดวงคุณ: {nums[0]} - {nums[1]} - {nums[2]} - {nums[3]} ✨"
+    alt_text_str = f"🎰 เลขเด็ด 3 หลัก {period_short}: วิ่ง {run_main} • {nums[0]} - {nums[1]} - {nums[2]} (3 ตัว {three_digits[0]}) ✨" if period_short else f"🎰 เลขเด็ด 3 หลักเฉพาะดวงคุณ: {nums[0]} - {nums[1]} - {nums[2]} ✨"
 
     return {
         "type": "flex",

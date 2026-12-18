@@ -2223,7 +2223,7 @@
         const wCol = (l.auspiciousColors?.work || [''])[0];
         const mCol = (l.auspiciousColors?.wealth || [''])[0];
         const avoidCol = (l.inauspiciousColors || [''])[0];
-        const lNums = (l.luckyNumbers || [9, 5, 1, 8]).join(' - ');
+        const lNums = (l.luckyNumbers || [9, 5, 8]).slice(0, 3).join(' - ');
         const pShort = l.lotteryPeriodShort ? `(${l.lotteryPeriodShort})` : '';
         glanceEl.innerHTML = `
           <div onclick="setCategoryTab('shirt')" class="cursor-pointer p-3.5 rounded-2xl bg-[#F5F0FF] hover:bg-[#EDE9FE] border border-[#DDD6FE] transition-all flex items-center justify-between gap-2">
@@ -2271,127 +2271,156 @@
 
       if (state.activeTab === 'lottery') {
         const l = state.data.luckyInfo;
-        const nums = l.luckyNumbers || [9, 5, 1, 8];
-        const twoDigits = l.twoDigits || [`${nums[0]}${nums[1]}`, `${nums[1]}${nums[2]}`, `${nums[2]}${nums[3]}`, `${nums[0]}${nums[3]}`];
-        const threeDigits = l.threeDigits || [`${nums[0]}${nums[1]}${nums[2]}`, `${nums[1]}${nums[2]}${nums[3]}`];
-        const fScore = l.fortuneScore || 75;
+        const nums = (l.luckyNumbers || [9, 5, 8]).slice(0, 3);
+        const runMain = l.runningNumber !== undefined ? l.runningNumber : nums[0];
+        const runBak = l.runningBackup !== undefined ? l.runningBackup : nums[1];
+        const twoDigits = l.twoDigits || [`${nums[0]}${nums[1]}`, `${nums[0]}${nums[2]}`, `${nums[1]}${nums[2]}`];
+        const twoDigitsRev = l.twoDigitsReversed || [`${nums[1]}${nums[0]}`, `${nums[2]}${nums[0]}`, `${nums[2]}${nums[1]}`];
+        const threeDigits = l.threeDigits || [`${nums[0]}${nums[1]}${nums[2]}`, `${nums[1]}${nums[0]}${nums[2]}`];
+        const fScore = l.fortuneScore || 78;
         const fTier = l.fortuneTier || "✨ โชคลาภโดดเด่นมีลุ้น";
         const fDesc = l.fortuneDesc || "กระแสดาวลาภะและดาวศุภเคราะห์หนุนดวงชะตา";
         const fAdvice = l.fortuneAdvice || "เสี่ยงโชคตามกำลังทรัพย์ ไม่โลภเกินตัว";
-        const roots = l.personalAstroRoots || [];
-        const meterColor = fScore >= 80 ? "from-emerald-500 to-green-400" : (fScore >= 65 ? "from-amber-500 to-yellow-400" : "from-sky-500 to-blue-400");
+        const roots = (l.personalAstroRoots || []).slice(0, 3);
+        const drawSummary = l.drawChartSummary || '';
+        const meterColor = fScore >= 80 ? "from-emerald-400 to-teal-400" : (fScore >= 65 ? "from-amber-400 to-yellow-400" : "from-purple-400 to-pink-400");
         const ascSignName = state.data?.natalChart?.ascendant?.signName || '';
         const userName = state.birth?.name || 'คุณดวงดี';
 
+        const stickerStyles = [
+          { bg: 'bg-[#FFF4D9]', border: 'border-[#F59E0B]', text: 'text-[#B45309]', label: '🔥 วิ่งเด่น' },
+          { bg: 'bg-[#F3ECFF]', border: 'border-[#A78BFA]', text: 'text-[#6D28D9]', label: '💰 คู่ลาภะ' },
+          { bg: 'bg-[#E0F2FE]', border: 'border-[#38BDF8]', text: 'text-[#0369A1]', label: '✨ เสริมดวง' }
+        ];
+
         container.innerHTML = `
-          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-lg space-y-4 animate-fade-in">
-            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-amber-500/20">
+          <div class="canva-card border-2 border-[#A7F3D0] rounded-3xl p-4 sm:p-6 space-y-4 animate-fade-in">
+            <!-- Header -->
+            <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-emerald-100">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl overflow-hidden border-2 border-amber-400 ring-2 ring-amber-400/40 shadow-lg">
+                <div class="w-12 h-12 rounded-2xl overflow-hidden border-2 border-[#6EE7B7] shadow-sm flex-shrink-0">
                   <img src="/bear_fortune.jpg" class="w-full h-full object-cover">
                 </div>
                 <div>
-                  <h3 class="text-lg sm:text-xl font-black text-amber-300">🎰 เลขเด็ดเฉพาะดวงชะตาคุณ</h3>
-                  <p class="text-xs text-slate-300">คำนวณตามดวงเกิดคุณ ${userName} • ลัคนา${ascSignName} • 🎯 ${l.lotteryPeriodTitle || 'ภพลาภะ & มหาทักษา'}</p>
+                  <h3 class="text-base sm:text-xl font-extrabold text-[#047857]">🎰 เลขเด็ด 3 หลักเน้น ๆ เฉพาะดวงคุณ</h3>
+                  <p class="text-xs text-[#5B4E6D]">คุณ ${userName} • ลัคนาราศี${ascSignName} • 🎯 ${l.lotteryPeriodTitle || 'งวดวันที่ 1 & 16'}</p>
                 </div>
               </div>
-              <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/40">
-                ${l.lotteryPeriodShort ? l.lotteryPeriodShort : 'เปิดทรัพย์รับโชค'} ✨
+              <span class="px-3 py-1 rounded-full bg-[#E2F9EF] text-[#047857] font-bold text-xs border border-[#6EE7B7]">
+                ${l.isLotteryDay ? '🎯 วันหวยออกวันนี้!' : (l.lotteryPeriodShort || 'ประจำงวด')} ✨
               </span>
             </div>
 
-            <!-- Daily Fortune Luck Meter -->
-            <div class="p-4 sm:p-5 bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-950 border border-amber-500/40 rounded-2xl">
-              <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
-                <span class="text-xs sm:text-sm font-bold text-amber-200 flex items-center gap-1.5">
-                  <span>🎯</span> ดัชนีโชคลาภเฉพาะดวงคุณวันนี้
-                </span>
-                <span class="text-lg sm:text-xl font-black text-amber-300 tracking-wider">
-                  ${fScore}%
-                </span>
+            <!-- 3 Core Precision Digits (Canva Pastel Stickers) -->
+            <div class="p-4 sm:p-5 bg-[#FFFBF7] border-2 border-[#EDE9FE] rounded-3xl text-center space-y-3.5">
+              <div class="text-xs font-extrabold text-[#3D2C4E] tracking-wide">
+                🍀 3 หลักคัดเน้นประจำ${l.lotteryPeriodShort || 'งวดนี้'} (คำนวณดวงยามออกสลาก 14:30 น.)
               </div>
-              <!-- Progress bar -->
-              <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-700/80 mb-2.5">
+              <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto">
+                ${nums.map((n, idx) => {
+                  const st = stickerStyles[idx] || stickerStyles[0];
+                  return `
+                    <div class="${st.bg} border-2 ${st.border} rounded-2xl py-3 px-2 flex flex-col items-center justify-center shadow-sm transform hover:-translate-y-1 transition-all">
+                      <span class="text-3xl sm:text-4xl font-black ${st.text} leading-none">${n}</span>
+                      <span class="text-[11px] font-bold text-[#5B4E6D] mt-1.5">${st.label}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Running Number Pill -->
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF4D9] border border-[#FCD34D] text-xs sm:text-sm font-extrabold text-[#B45309]">
+                <span>🔥 เลขวิ่ง / รูด (บน-ล่าง):</span>
+                <span class="text-base sm:text-lg font-black text-[#92400E]">เด่น ${runMain}</span>
+                <span class="text-[#D97706]">•</span>
+                <span>รอง ${runBak}</span>
+              </div>
+            </div>
+
+            <!-- Actionable 2-Digit & 3-Digit Betting Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-4 bg-[#EFF6FF] border-2 border-[#BFDBFE] rounded-2xl">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-extrabold text-[#0369A1]">🎯 2 ตัวบน-ล่าง (3 คู่เน้น)</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#0369A1] font-bold">อย่าลืมกลับ</span>
+                </div>
+                <div class="text-xl sm:text-2xl font-black text-[#1E293B] tracking-wider">
+                  ${twoDigits.join(' • ')}
+                </div>
+                <div class="text-[11px] text-[#64748B] mt-1 font-medium">
+                  ตัวกลับกันพลาด: ${twoDigitsRev.join(' • ')}
+                </div>
+              </div>
+
+              <div class="p-4 bg-[#FDF2F8] border-2 border-[#FBCFE8] rounded-2xl">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-extrabold text-[#BE185D]">💎 3 ตัวตรง-โต๊ด</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-white text-[#BE185D] font-bold">ชุดเน้นงวดนี้</span>
+                </div>
+                <div class="flex items-baseline gap-3">
+                  <span class="text-2xl sm:text-3xl font-black text-[#9D174D] tracking-widest">${threeDigits[0]}</span>
+                  ${threeDigits[1] ? `<span class="text-sm font-bold text-[#6B5B7B]">กันโต๊ด: <strong class="text-[#BE185D]">${threeDigits[1]}</strong></span>` : ''}
+                </div>
+                <div class="text-[11px] text-[#7E6F91] mt-1">
+                  จับชุดจาก 3 หลักกำลังดาวสูงสุดของลัคนา${ascSignName}
+                </div>
+              </div>
+            </div>
+
+            <!-- Draw Fortune Meter -->
+            <div class="p-4 bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-[#065F46]">✨ ดัชนีเกณฑ์ถูกรางวัลประจำ${l.lotteryPeriodShort || 'งวดนี้'}</span>
+                <span class="text-lg sm:text-xl font-black text-[#047857]">${fScore}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-[#D1FAE5] rounded-full overflow-hidden">
                 <div class="h-full rounded-full bg-gradient-to-r ${meterColor} transition-all duration-700" style="width: ${fScore}%;"></div>
               </div>
-              <div class="text-xs sm:text-sm font-bold text-yellow-200 mb-1">
-                ${fTier}
-              </div>
-              <p class="text-xs text-slate-300 leading-relaxed">
-                ${fDesc}
-              </p>
+              <div class="text-xs font-bold text-[#047857]">${fTier}</div>
+              <p class="text-xs text-[#3B5E50] leading-relaxed">${fDesc}</p>
               ${fAdvice ? `
-                <div class="mt-3 p-2.5 bg-amber-950/30 border border-amber-500/30 rounded-xl text-xs text-amber-200 flex items-start gap-2">
-                  <span class="text-sm">💡</span>
-                  <span><strong>เคล็ดลับเสี่ยงโชค:</strong> ${fAdvice}</span>
+                <div class="p-2.5 bg-white/80 border border-[#A7F3D0] rounded-xl text-xs text-[#B45309] flex items-start gap-2">
+                  <span>💡</span>
+                  <span><strong>เคล็ดลับงวดนี้:</strong> ${fAdvice}</span>
                 </div>
               ` : ''}
             </div>
 
-            <!-- Big Lucky Numbers Box -->
-            <div class="p-5 bg-gradient-to-b from-amber-950/40 to-slate-950/80 border border-amber-400/40 rounded-2xl text-center">
-              <div class="text-xs font-bold text-amber-200 uppercase tracking-widest mb-3">🌟 4 เลขเด่นเฉพาะดวงชะตาคุณ ${l.lotteryPeriodShort ? `(${l.lotteryPeriodShort})` : ''} 🌟</div>
-              <div class="flex items-center justify-center gap-3 sm:gap-4 flex-wrap">
-                ${nums.map(n => `
-                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-300 to-yellow-500 text-slate-950 font-black text-2xl sm:text-3xl flex items-center justify-center shadow-xl shadow-amber-500/30 transform hover:scale-105 transition-transform border border-yellow-200">
-                    ${n}
-                  </div>
-                `).join('')}
-              </div>
-              <div class="text-xs sm:text-sm text-amber-200 font-medium mt-3">
-                ${l.luckyNumbersDesc || ''}
-              </div>
-            </div>
-
-            <!-- 2-Digits & 3-Digits Combinations -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div class="p-4 bg-slate-900/90 border border-slate-700/80 rounded-2xl">
-                <div class="text-xs font-bold text-sky-400 mb-1 flex items-center gap-1.5">
-                  <span>🎯</span> เลขท้าย 2 ตัวเด่น
-                </div>
-                <div class="text-lg sm:text-xl font-black text-white tracking-wider">
-                  ${twoDigits.join(' • ')}
-                </div>
-              </div>
-              <div class="p-4 bg-slate-900/90 border border-slate-700/80 rounded-2xl">
-                <div class="text-xs font-bold text-pink-400 mb-1 flex items-center gap-1.5">
-                  <span>💎</span> เลขชุดมงคล 3 ตัว
-                </div>
-                <div class="text-lg sm:text-xl font-black text-white tracking-wider">
-                  ${threeDigits.join(' • ')}
-                </div>
-              </div>
-            </div>
-
-            <!-- Astrological Roots -->
+            <!-- Astrological Proof (3 Core Digits) -->
             ${roots && roots.length > 0 ? `
-              <div class="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl">
-                <h4 class="text-xs font-bold text-amber-300 mb-2 flex items-center gap-1.5">
-                  <span>🔮</span> ที่มาของเลขเด่นตามดวงดาวของคุณ (Astrological Roots)
-                </h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  ${roots.map(r => `
-                    <div class="p-2.5 bg-slate-900/80 border border-slate-800/80 rounded-xl">
-                      <div class="flex items-center gap-2 mb-0.5">
-                        <span class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center">${r.num}</span>
-                        <span class="font-bold text-white">${r.title}</span>
+              <div class="p-4 bg-[#FAF7FF] border border-[#EDE9FE] rounded-2xl space-y-2.5">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-extrabold text-[#6D28D9] flex items-center gap-1.5">
+                    <span>🔮</span> ถอดรหัสโหราศาสตร์ทั้ง 3 หลัก (ลัคนา${ascSignName})
+                  </h4>
+                  ${drawSummary ? `<p class="text-[11px] text-[#7E6F91] mt-0.5">🪐 ${drawSummary}</p>` : ''}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                  ${roots.map((r, i) => {
+                    const st = stickerStyles[i] || stickerStyles[0];
+                    return `
+                      <div class="p-3 bg-white border border-[#EDE9FE] rounded-xl space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="w-7 h-7 rounded-xl ${st.bg} border ${st.border} ${st.text} font-black text-sm flex items-center justify-center flex-shrink-0">${r.num}</span>
+                          <span class="font-bold text-[#3D2C4E] text-xs leading-tight">${r.role || r.title}</span>
+                        </div>
+                        <p class="text-[11px] text-[#5B4E6D] leading-relaxed">${r.desc}</p>
                       </div>
-                      <p class="text-[11px] text-slate-400 ml-8">${r.desc}</p>
-                    </div>
-                  `).join('')}
+                    `;
+                  }).join('')}
                 </div>
               </div>
             ` : ''}
 
             <!-- Time & Direction -->
-            <div class="p-4 bg-slate-950/80 border border-slate-800 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-4 bg-[#FFFBF5] border border-[#FDE68A] rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <span class="text-amber-400 font-bold block mb-1">⏰ ฤกษ์เปิดทรัพย์ประจำวัน</span>
-                <span class="text-slate-200 font-medium">${l.auspiciousTime}</span>
+                <span class="text-[#B45309] font-extrabold block mb-0.5">⏰ ฤกษ์เปิดทรัพย์ซื้อสลาก</span>
+                <span class="text-[#4A3B5C] font-medium">${l.auspiciousTime}</span>
               </div>
               <div>
-                <span class="text-cyan-400 font-bold block mb-1">🧭 ทิศมงคลเสี่ยงโชค</span>
-                <span class="text-slate-200 font-medium">${l.luckyDirection || '-'}</span>
+                <span class="text-[#0369A1] font-extrabold block mb-0.5">🧭 ทิศมงคลเสี่ยงโชค</span>
+                <span class="text-[#4A3B5C] font-medium">${l.luckyDirection || '-'}</span>
               </div>
             </div>
           </div>
