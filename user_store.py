@@ -41,6 +41,7 @@ _CACHE_TIMESTAMPS = {}
 # UPSTASH REDIS / VERCEL KV REST CLIENT (Pure Stdlib — Zero pip packages!)
 # ==============================================================================
 def _get_redis_credentials():
+    # 1. Check standard Upstash & Vercel KV env names
     url = (
         os.environ.get("UPSTASH_REDIS_REST_URL")
         or os.environ.get("KV_REST_API_URL")
@@ -51,6 +52,18 @@ def _get_redis_credentials():
         or os.environ.get("KV_REST_API_TOKEN")
         or ""
     ).strip()
+
+    # 2. Auto-detect custom-prefixed Vercel Storage env vars (e.g. MYAPP_KV_REST_API_URL / *_REDIS_REST_URL)
+    if not (url and token):
+        for k, v in os.environ.items():
+            ku = k.upper()
+            if not url and (ku.endswith("_REDIS_REST_URL") or ku.endswith("_KV_REST_API_URL") or ku.endswith("_REST_API_URL")) and v.startswith("http"):
+                url = v.strip().rstrip("/")
+                prefix = k[: -len("URL")]
+                cand_tok = os.environ.get(prefix + "TOKEN") or ""
+                if cand_tok:
+                    token = cand_tok.strip()
+                    break
     return url, token
 
 
@@ -144,11 +157,16 @@ def _redis_delete_user(line_user_id: str) -> bool:
 
 def get_storage_status() -> dict:
     """Diagnostic health check for persistent storage (used by /api/storage-status)."""
+    detected_keys = sorted([
+        k for k in os.environ.keys()
+        if any(tag in k.upper() for tag in ("REDIS", "UPSTASH", "KV_"))
+    ])
     if not _redis_enabled():
         return {
             "storage": "local_ephemeral_fallback",
             "persistent": False,
             "connected": False,
+            "detected_env_keys": detected_keys,
             "hint": "กรุณาเชื่อมต่อ Upstash Redis บน Vercel (Storage -> Upstash Redis) เพื่อให้จำดวง User ถาวร 100%"
         }
     res = _redis_pipeline([
@@ -163,12 +181,14 @@ def get_storage_status() -> dict:
             "persistent": True,
             "connected": (ping_val == "PONG"),
             "ping": ping_val,
-            "registered_users": user_count
+            "registered_users": user_count,
+            "detected_env_keys": detected_keys
         }
     return {
         "storage": "upstash_redis",
         "persistent": False,
         "connected": False,
+        "detected_env_keys": detected_keys,
         "error": "Could not reach Upstash Redis REST endpoint. Please verify URL and Token."
     }
 
