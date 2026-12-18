@@ -19,7 +19,7 @@ import datetime
 
 try:
     from thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT, BANGKOK_DISTRICTS
-    from user_store import get_user, save_user, update_transit_location, record_user_check
+    from user_store import get_user, save_user, update_transit_location, record_user_check, delete_user
     from line_flex_builder import (
         build_welcome_flex,
         build_new_friend_welcome_flex,
@@ -46,7 +46,7 @@ try:
     )
 except ImportError:
     from api.thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT, BANGKOK_DISTRICTS
-    from api.user_store import get_user, save_user, update_transit_location, record_user_check
+    from api.user_store import get_user, save_user, update_transit_location, record_user_check, delete_user
     from api.line_flex_builder import (
         build_welcome_flex,
         build_new_friend_welcome_flex,
@@ -866,25 +866,39 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
             }])
             return
 
+        # Check Delete / Reset Profile Command (PDPA Right-to-Delete)
+        if any(k in text_lower for k in ["ลบข้อมูล", "ลบดวง", "ล้างข้อมูล", "delete_profile"]):
+            delete_user(user_id)
+            reply([{
+                "type": "text",
+                "text": "🧹 ลบข้อมูลวันเดือนปีเกิดและประวัติของคุณออกจากระบบเรียบร้อยแล้วครับ!\n\nหากต้องการกลับมาผูกดวงใหม่เมื่อไหร่ สามารถกดปุ่มลงทะเบียนหรือพิมพ์บอกวันเกิดได้ทุกเมื่อครับ ✨",
+                "quickReply": {
+                    "items": [
+                        {"type": "action", "action": {"type": "uri", "label": "🌟 ผูกดวงใหม่", "uri": base_raw_liff}},
+                        {"type": "action", "action": {"type": "message", "label": "💡 ตัวอย่างพิมพ์บอก", "text": "เกิด 12/08/2538 08:30 กทม"}}
+                    ]
+                }
+            }])
+            return
+
         # Check Privacy / Data Security Guarantee
         if any(k in text_lower for k in ["privacy", "ความเป็นส่วนตัว", "ความปลอดภัย", "บันทึกข้อมูลไหม", "เก็บข้อมูลไหม", "ปลอดภัยไหม", "ข้อมูลส่วนตัว", "กังวล", "เจ้าของแอป"]):
             reply([
                 {
                     "type": "text",
                     "text": (
-                        "🛡️ คำยืนยันความปลอดภัยและความเป็นส่วนตัว 100% 🐻‍❄️🔒\n\n"
-                        "สบายใจและไม่ต้องกังวลเลยครับ! เจ้าของแอปไม่มีการบันทึกหรือดักเก็บข้อมูลส่วนตัวใด ๆ ของคุณทั้งสิ้น ✨\n\n"
-                        "• ข้อมูลวันเกิด เวลาเกิด และสถานที่ ถูกใช้เพียงเพื่อคำนวณตำแหน่งดวงดาวและลัคนาราศีเท่านั้น\n"
-                        "• ข้อมูลการใช้งานทั้งหมดถูกจัดเก็บและประมวลผลบนเครื่องของคุณเอง (Local Device Storage)\n"
-                        "• ไม่มีการเก็บข้อมูลลงฐานข้อมูลส่วนกลางใด ๆ ของเจ้าของแอป\n\n"
-                        "คุณสามารถเปิดดูดวงได้อย่างสบายใจและปลอดภัยสูงสุดครับ! 🔮✨"
+                        "🛡️ นโยบายความเป็นส่วนตัวและความปลอดภัยข้อมูล 🐻‍❄️🔒\n\n"
+                        "สบายใจได้เลยครับ! ระบบบันทึกเฉพาะข้อมูลที่จำเป็นสำหรับการคำนวณดวงชะตาเท่านั้น:\n"
+                        "• บันทึกเฉพาะวันเกิด เวลาเกิด และจังหวัด เพื่อจำดวงของคุณไว้ใช้ครั้งต่อไปโดยไม่ต้องกรอกใหม่ทุกครั้ง\n"
+                        "• ไม่เก็บเบอร์โทร อีเมล เลขบัตรประชาชน และไม่แชร์ข้อมูลให้บุคคลภายนอกเด็ดขาด\n"
+                        "• คุณสามารถพิมพ์คำว่า \"ลบข้อมูล\" เพื่อลบประวัติและข้อมูลดวงออกได้ทันทีทุกเมื่อครับ ✨"
                     ),
                     "quickReply": {
                         "items": [
-                            {"type": "action", "action": {"type": "message", "label": "🌟 สรุปดวงวันนี้", "text": "สรุปดวงประจำวัน"}},
-                            {"type": "action", "action": {"type": "message", "label": "📊 สถิติดวง", "text": "สถิติ"}},
+                            {"type": "action", "action": {"type": "message", "label": "🌟 ดูดวงรายวัน", "text": "สรุปดวงประจำวัน"}},
+                            {"type": "action", "action": {"type": "message", "label": "👕 สีเสื้อมงคล", "text": "สีเสื้อมงคล"}},
                             {"type": "action", "action": {"type": "message", "label": "🎰 ขอเลขเด็ด", "text": "ขอเลขเด็ด"}},
-                            {"type": "action", "action": {"type": "message", "label": "👕 สีเสื้อมงคล", "text": "สีเสื้อมงคล"}}
+                            {"type": "action", "action": {"type": "message", "label": "🧹 ลบข้อมูลของฉัน", "text": "ลบข้อมูล"}}
                         ]
                     }
                 }

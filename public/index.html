@@ -1673,8 +1673,37 @@
       }
       if (!isInvalidWord(qN)) state.birth.name = qN.trim();
 
+      const qUid = sp.get('userId') || sp.get('uid');
+      if (qUid && qUid.startsWith('U')) {
+        localStorage.setItem('plb_line_uid', qUid.trim());
+      }
+
       if (isValidDateString(qB)) {
         localStorage.setItem('plb_horo_birth_v4', JSON.stringify(state.birth));
+      }
+
+      // Auto-hydrate from Upstash Redis cloud profile if userId is linked from LINE OA
+      const savedUid = (qUid && qUid.startsWith('U')) ? qUid.trim() : (localStorage.getItem('plb_line_uid') || '');
+      if (savedUid && !isValidDateString(qB)) {
+        fetch(`/api/line/user?userId=${encodeURIComponent(savedUid)}`)
+          .then(r => r.json())
+          .then(res => {
+            const p = res && res.data;
+            if (p && p.registered && isValidDateString(p.birth_date)) {
+              state.birth.name = p.name || state.birth.name;
+              state.birth.birthDate = p.birth_date;
+              if (isValidTimeString(p.birth_time)) state.birth.birthTime = p.birth_time;
+              if (!isInvalidWord(p.birth_province)) state.birth.province = p.birth_province;
+              if (!isInvalidWord(p.birth_district)) state.birth.district = p.birth_district;
+              if (!isInvalidWord(p.transit_province)) state.birth.transitProvince = p.transit_province;
+              if (!isInvalidWord(p.transit_district)) state.birth.transitDistrict = p.transit_district;
+              state.birth.isSameLocation = (state.birth.province === state.birth.transitProvince);
+              localStorage.setItem('plb_horo_birth_v4', JSON.stringify(state.birth));
+              if (typeof initInputs === 'function') initInputs();
+              if (typeof loadHoroscope === 'function') loadHoroscope();
+            }
+          })
+          .catch(() => {});
       }
     } catch(e) {}
 
@@ -4949,6 +4978,26 @@
       
       try {
         localStorage.setItem('plb_horo_birth_v4', JSON.stringify(state.birth));
+        const linkedUid = localStorage.getItem('plb_line_uid');
+        if (linkedUid && linkedUid.startsWith('U')) {
+          fetch('/api/line/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'register_natal',
+              silent: true,
+              line_user_id: linkedUid,
+              name: state.birth.name,
+              birth_date: state.birth.birthDate,
+              birth_time: state.birth.birthTime,
+              birth_province: state.birth.province,
+              birth_district: state.birth.district,
+              calc_method: state.birth.calcMethod,
+              transit_province: state.birth.transitProvince,
+              transit_district: state.birth.transitDistrict
+            })
+          }).catch(() => {});
+        }
       } catch(e) {}
 
       if (typeof addAstroXP === 'function') {

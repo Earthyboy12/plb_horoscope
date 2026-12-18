@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-User Store for LINE OA Thai Astrology Bot
+User Store for LINE OA & Web Thai Astrology App
 Handles persistent storage of user birth charts and transit locations.
-Supports local JSON storage + optional Google Sheets Webhook synchronization.
+
+Storage Hierarchy (Vercel Serverless Optimized — Zero Extra Dependencies):
+  1. Upstash Redis / Vercel KV (REST API) — Permanent, ~15-30ms across all Vercel instances!
+     Auto-detects:
+       - UPSTASH_REDIS_REST_URL & UPSTASH_REDIS_REST_TOKEN
+       - KV_REST_API_URL & KV_REST_API_TOKEN
+  2. Fast 5-second per-user in-memory cache (avoids duplicate reads within one webhook turn)
+  3. Local JSON / /tmp fallback when Redis env vars are not configured
+  4. Optional non-blocking Google Sheets Webhook sync
 """
 
 import json
 import os
+import time
 import datetime
-import urllib.request
-
 import tempfile
+import urllib.request
+import urllib.error
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TMP_USERS_FILE = os.path.join(tempfile.gettempdir(), "line_users.json")
@@ -19,9 +28,154 @@ LOCAL_USERS_FILE = os.path.join(BASE_DIR, "line_users.json")
 PARENT_USERS_FILE = os.path.join(os.path.dirname(BASE_DIR), "line_users.json")
 DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwBA-NdVNPQSC_M-a_dMWinkH1-5zSADD0xxkXJkE42TYIa-fvQNGMrVoq2Yu5zJ1_-6A/exec"
 
-# In-memory cache for fast lookup
-_USER_CACHE = {}
+REDIS_KEY_PREFIX = "plb:user:"
+REDIS_INDEX_KEY = "plb:users:index"
+MEMORY_CACHE_TTL_SEC = 5.0
 
+# In-memory cache for fast intra-request lookup
+_USER_CACHE = {}
+_CACHE_TIMESTAMPS = {}
+
+
+# ==============================================================================
+# UPSTASH REDIS / VERCEL KV REST CLIENT (Pure Stdlib — Zero pip packages!)
+# ==============================================================================
+def _get_redis_credentials():
+    url = (
+        os.environ.get("UPSTASH_REDIS_REST_URL")
+        or os.environ.get("KV_REST_API_URL")
+        or ""
+    ).strip().rstrip("/")
+    token = (
+        os.environ.get("UPSTASH_REDIS_REST_TOKEN")
+        or os.environ.get("KV_REST_API_TOKEN")
+        or ""
+    ).strip()
+    return url, token
+
+
+def _redis_enabled() -> bool:
+    url, token = _get_redis_credentials()
+    return bool(url and token)
+
+
+def _redis_cmd(command: list, timeout: float = 3.0):
+    """Execute a single Redis command via Upstash REST API."""
+    url, token = _get_redis_credentials()
+    if not url or not token:
+        return None
+    try:
+        data = json.dumps(command, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json; charset=utf-8"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+            return body.get("result")
+    except Exception as e:
+        print(f"[UserStore/Redis] Command {command[0] if command else ''} error: {e}")
+        return None
+
+
+def _redis_pipeline(commands: list, timeout: float = 3.5):
+    """Execute multiple Redis commands in a single HTTP round-trip via Upstash /pipeline."""
+    url, token = _get_redis_credentials()
+    if not url or not token:
+        return None
+    try:
+        data = json.dumps(commands, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            f"{url}/pipeline",
+            data=data,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json; charset=utf-8"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        print(f"[UserStore/Redis] Pipeline error: {e}")
+        return None
+
+
+def _redis_get_user(line_user_id: str):
+    if not _redis_enabled() or not line_user_id:
+        return None
+    raw = _redis_cmd(["GET", f"{REDIS_KEY_PREFIX}{line_user_id}"])
+    if not raw:
+        return None
+    try:
+        prof = json.loads(raw) if isinstance(raw, str) else raw
+        if isinstance(prof, dict):
+            return prof
+    except Exception as e:
+        print(f"[UserStore/Redis] JSON parse error for {line_user_id}: {e}")
+    return None
+
+
+def _redis_set_user(line_user_id: str, profile: dict) -> bool:
+    if not _redis_enabled() or not line_user_id or not isinstance(profile, dict):
+        return False
+    payload_str = json.dumps(profile, ensure_ascii=False)
+    res = _redis_pipeline([
+        ["SET", f"{REDIS_KEY_PREFIX}{line_user_id}", payload_str],
+        ["SADD", REDIS_INDEX_KEY, line_user_id]
+    ])
+    return res is not None
+
+
+def _redis_delete_user(line_user_id: str) -> bool:
+    if not _redis_enabled() or not line_user_id:
+        return False
+    res = _redis_pipeline([
+        ["DEL", f"{REDIS_KEY_PREFIX}{line_user_id}"],
+        ["SREM", REDIS_INDEX_KEY, line_user_id]
+    ])
+    return res is not None
+
+
+def get_storage_status() -> dict:
+    """Diagnostic health check for persistent storage (used by /api/storage-status)."""
+    if not _redis_enabled():
+        return {
+            "storage": "local_ephemeral_fallback",
+            "persistent": False,
+            "connected": False,
+            "hint": "กรุณาเชื่อมต่อ Upstash Redis บน Vercel (Storage -> Upstash Redis) เพื่อให้จำดวง User ถาวร 100%"
+        }
+    res = _redis_pipeline([
+        ["PING"],
+        ["SCARD", REDIS_INDEX_KEY]
+    ])
+    if isinstance(res, list) and len(res) >= 2:
+        ping_val = res[0].get("result")
+        user_count = res[1].get("result", 0)
+        return {
+            "storage": "upstash_redis",
+            "persistent": True,
+            "connected": (ping_val == "PONG"),
+            "ping": ping_val,
+            "registered_users": user_count
+        }
+    return {
+        "storage": "upstash_redis",
+        "persistent": False,
+        "connected": False,
+        "error": "Could not reach Upstash Redis REST endpoint. Please verify URL and Token."
+    }
+
+
+# ==============================================================================
+# LOCAL FILE CACHE FALLBACK (For local dev & offline resilience)
+# ==============================================================================
 def _load_cache():
     global _USER_CACHE
     for fpath in [LOCAL_USERS_FILE, PARENT_USERS_FILE, TMP_USERS_FILE]:
@@ -32,21 +186,20 @@ def _load_cache():
                     if isinstance(data, dict):
                         for uid, prof in data.items():
                             if uid in _USER_CACHE:
-                                # Preserve higher check count and streak
                                 existing_cc = _USER_CACHE[uid].get("check_count", 0)
                                 new_cc = prof.get("check_count", 0)
                                 if new_cc > existing_cc:
                                     _USER_CACHE[uid] = prof
                                 else:
-                                    # Merge non-stat fields
                                     for k, v in prof.items():
                                         if k not in ["check_count", "streak", "last_check_date", "history"] and v:
                                             _USER_CACHE[uid][k] = v
                             else:
                                 _USER_CACHE[uid] = prof
-            except Exception as e:
+            except Exception:
                 pass
     return _USER_CACHE
+
 
 def _save_cache():
     for fpath in [TMP_USERS_FILE, LOCAL_USERS_FILE]:
@@ -56,16 +209,45 @@ def _save_cache():
         except Exception:
             pass
 
-# Initialize cache on module load
+
+# Initialize local cache on module load
 _load_cache()
 
-def get_user(line_user_id: str):
-    """Retrieve user birth profile and transit location by LINE User ID."""
+
+# ==============================================================================
+# PUBLIC USER STORE API
+# ==============================================================================
+def get_user(line_user_id: str, force_remote: bool = False):
+    """Retrieve user birth profile and transit location by LINE User ID (Upstash Redis first)."""
     if not line_user_id:
         return None
+
+    now_ts = time.time()
+    cached = _USER_CACHE.get(line_user_id)
+    cached_ts = _CACHE_TIMESTAMPS.get(line_user_id, 0.0)
+
+    # Fast intra-request cache hit (valid for 5 seconds)
+    if (
+        not force_remote
+        and cached
+        and cached.get("registered", False)
+        and (now_ts - cached_ts) < MEMORY_CACHE_TTL_SEC
+    ):
+        return cached
+
+    # Try persistent Upstash Redis first (survives all Vercel cold starts & deployments!)
+    if _redis_enabled():
+        remote_prof = _redis_get_user(line_user_id)
+        if remote_prof:
+            _USER_CACHE[line_user_id] = remote_prof
+            _CACHE_TIMESTAMPS[line_user_id] = now_ts
+            return remote_prof
+
+    # Fallback to local JSON cache
     if line_user_id not in _USER_CACHE:
         _load_cache()
     return _USER_CACHE.get(line_user_id)
+
 
 def get_rank_title(check_count: int = 1, streak: int = 1, xp: int = 0) -> dict:
     """Get playful astrological rank and badges based on XP, check count & streak (7 Tiers)."""
@@ -126,15 +308,15 @@ def get_rank_title(check_count: int = 1, streak: int = 1, xp: int = 0) -> dict:
             "perk": "ก้าวแรกแห่งการเปิดดวงชะตา ขอต้อนรับสู่จักรวาล PLB โหราศาสตร์ครับ ✨"
         }
 
+
 def save_user(line_user_id: str, data: dict):
-    """Save or update user profile while safely preserving check_count, streak, and xp."""
+    """Save or update user profile permanently in Upstash Redis + local cache."""
     if not line_user_id:
         return False
     
     now = datetime.datetime.now().isoformat()
-    existing = get_user(line_user_id) or {}
+    existing = get_user(line_user_id, force_remote=True) or {}
     
-    # Extract incoming check_count / streak / xp / last_check_date from data or short keys
     try:
         incoming_cc = int(data.get("check_count") or data.get("cc") or 0)
     except (ValueError, TypeError):
@@ -157,20 +339,44 @@ def save_user(line_user_id: str, data: dict):
     final_xp = max(incoming_xp, existing_xp)
     
     final_ld = data.get("last_check_date") or data.get("ld") or existing.get("last_check_date", "")
-    
     rank_info = get_rank_title(final_cc if final_cc > 0 else 1, final_st, final_xp)
     
-    # Merge data
+    birth_prov = (
+        data.get("birth_province")
+        or data.get("province")
+        or data.get("p")
+        or existing.get("birth_province", "กรุงเทพมหานคร")
+    )
+    birth_dist = (
+        data.get("birth_district")
+        or data.get("district")
+        or existing.get("birth_district")
+        or ("พระนคร" if birth_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{birth_prov}")
+    )
+    transit_prov = (
+        data.get("transit_province")
+        or data.get("transitProvince")
+        or data.get("tp")
+        or existing.get("transit_province")
+        or birth_prov
+    )
+    transit_dist = (
+        data.get("transit_district")
+        or data.get("transitDistrict")
+        or existing.get("transit_district")
+        or ("พระนคร" if transit_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_prov}")
+    )
+
     updated_profile = {
         "line_user_id": line_user_id,
         "name": data.get("name") or data.get("n") or existing.get("name") or "ผู้ใช้",
         "birth_date": data.get("birth_date") or data.get("birthDate") or data.get("b") or existing.get("birth_date", "1995-08-12"),
         "birth_time": data.get("birth_time") or data.get("birthTime") or data.get("t") or existing.get("birth_time", "08:30"),
-        "birth_province": data.get("birth_province") or data.get("province") or data.get("p") or existing.get("birth_province", "กรุงเทพมหานคร"),
-        "birth_district": data.get("birth_district") or data.get("district") or existing.get("birth_district", "พระนคร"),
+        "birth_province": birth_prov,
+        "birth_district": birth_dist,
         "calc_method": data.get("calc_method") or data.get("calcMethod") or existing.get("calc_method", "suriyayatra"),
-        "transit_province": data.get("transit_province") or data.get("transitProvince") or data.get("tp") or existing.get("transit_province") or data.get("birth_province") or "กรุงเทพมหานคร",
-        "transit_district": data.get("transit_district") or data.get("transitDistrict") or existing.get("transit_district") or data.get("birth_district") or "พระนคร",
+        "transit_province": transit_prov,
+        "transit_district": transit_dist,
         "registered": True,
         "check_count": final_cc if final_cc > 0 else 1,
         "streak": final_st,
@@ -184,11 +390,27 @@ def save_user(line_user_id: str, data: dict):
     }
     
     _USER_CACHE[line_user_id] = updated_profile
+    _CACHE_TIMESTAMPS[line_user_id] = time.time()
     _save_cache()
+
+    # Synchronously persist to Upstash Redis (~15-30ms) so Vercel never drops the write!
+    _redis_set_user(line_user_id, updated_profile)
     
-    # Sync with Google Sheets Webhook asynchronously/safely
+    # Optional non-blocking Google Sheets backup
     _sync_to_google_sheet("register", updated_profile)
     return updated_profile
+
+
+def delete_user(line_user_id: str) -> bool:
+    """Permanently delete a user's saved birth profile from Upstash Redis & cache (PDPA right-to-delete)."""
+    if not line_user_id:
+        return False
+    _USER_CACHE.pop(line_user_id, None)
+    _CACHE_TIMESTAMPS.pop(line_user_id, None)
+    _save_cache()
+    _redis_delete_user(line_user_id)
+    return True
+
 
 def record_user_check(line_user_id: str, daily_score: int = 80):
     """Increment user check/message count, record streak, xp, and daily score history."""
@@ -218,7 +440,7 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
     current_streak = user.get("streak", 1)
     
     if last_date == today_str:
-        pass  # Already checked today
+        pass
     elif last_date:
         try:
             last_dt = datetime.datetime.strptime(last_date, "%Y-%m-%d")
@@ -238,7 +460,6 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
     rank_info = get_rank_title(user.get("check_count", 1), user.get("streak", 1), user.get("xp", 0))
     user["level"] = rank_info["tier"]
     
-    # Keep score history (last 14 check records)
     history = user.get("history", [])
     if daily_score:
         history.append({
@@ -249,31 +470,37 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
     user["history"] = history[-14:]
     
     _USER_CACHE[line_user_id] = user
+    _CACHE_TIMESTAMPS[line_user_id] = time.time()
     _save_cache()
-    _sync_to_google_sheet("check_stats", user)
+
+    # Only persist registered profiles to Upstash Redis so we never store blank placeholders
+    if user.get("registered", False):
+        _redis_set_user(line_user_id, user)
+        _sync_to_google_sheet("check_stats", user)
     return user
 
+
 def update_transit_location(line_user_id: str, transit_province: str, transit_district: str = ""):
-    """Update current transit location for the user."""
-    user = _USER_CACHE.get(line_user_id)
+    """Update current transit location for the user and persist to Upstash Redis."""
+    user = get_user(line_user_id, force_remote=True)
     if not user:
-        _load_cache()
-        user = _USER_CACHE.get(line_user_id)
-    if not user:
-        user = save_user(line_user_id, {
+        return save_user(line_user_id, {
             "transit_province": transit_province,
             "transit_district": transit_district
         })
-        return user
     
     now = datetime.datetime.now().isoformat()
     user["transit_province"] = transit_province
     user["transit_district"] = transit_district or ("พระนคร" if transit_province == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_province}")
     user["updated_at"] = now
     
+    _USER_CACHE[line_user_id] = user
+    _CACHE_TIMESTAMPS[line_user_id] = time.time()
     _save_cache()
+    _redis_set_user(line_user_id, user)
     _sync_to_google_sheet("update_transit", user)
     return user
+
 
 def _sync_to_google_sheet(action_type: str, data: dict):
     """Optionally sync user registration or update to Google Sheets Webhook asynchronously."""
@@ -296,7 +523,6 @@ def _sync_to_google_sheet(action_type: str, data: dict):
             )
             urllib.request.urlopen(req, timeout=4)
         except Exception as e:
-            # Non-blocking warning
             print(f"Sync to Google Sheet notice: {e}")
 
     import threading
@@ -304,6 +530,21 @@ def _sync_to_google_sheet(action_type: str, data: dict):
 
 
 def get_all_users() -> dict:
-    """Return dictionary of all registered users."""
+    """Return dictionary of all registered users (merges Upstash Redis + local cache)."""
     _load_cache()
+    if _redis_enabled():
+        uids = _redis_cmd(["SMEMBERS", REDIS_INDEX_KEY])
+        if isinstance(uids, list) and uids:
+            keys = [f"{REDIS_KEY_PREFIX}{uid}" for uid in uids if uid]
+            if keys:
+                vals = _redis_cmd(["MGET"] + keys)
+                if isinstance(vals, list):
+                    for uid, raw in zip(uids, vals):
+                        if raw:
+                            try:
+                                prof = json.loads(raw) if isinstance(raw, str) else raw
+                                if isinstance(prof, dict):
+                                    _USER_CACHE[uid] = prof
+                            except Exception:
+                                pass
     return dict(_USER_CACHE)

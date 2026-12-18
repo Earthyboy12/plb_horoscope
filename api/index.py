@@ -16,7 +16,7 @@ for p in [base_dir, parent_dir]:
 
 try:
     from thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT
-    from user_store import get_user, save_user, update_transit_location, record_user_check
+    from user_store import get_user, save_user, update_transit_location, record_user_check, delete_user, get_storage_status
     from line_bot_engine import (
         verify_signature,
         handle_line_event,
@@ -29,7 +29,7 @@ try:
     from line_flex_builder import build_daily_summary_flex
 except ImportError:
     from api.thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT
-    from api.user_store import get_user, save_user, update_transit_location, record_user_check
+    from api.user_store import get_user, save_user, update_transit_location, record_user_check, delete_user, get_storage_status
     from api.line_bot_engine import (
         verify_signature,
         handle_line_event,
@@ -56,6 +56,15 @@ class handler(BaseHTTPRequestHandler):
         matched = self.headers.get('x-matched-path', '')
         forwarded = self.headers.get('x-forwarded-uri', '')
         check_str = f"{self.path} {matched} {forwarded}".lower()
+
+        if 'storage-status' in check_str or 'storage_status' in check_str or 'redis' in check_str:
+            status_info = get_storage_status()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({'success': True, **status_info}, ensure_ascii=False).encode('utf-8'))
+            return
 
         if 'line/user' in check_str or 'user' in check_str:
             parsed = urllib.parse.urlparse(self.path)
@@ -183,7 +192,7 @@ class handler(BaseHTTPRequestHandler):
                 channel_access_token = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN") or get_channel_access_token()
                 liff_id = os.environ.get("LIFF_ID", "")
                 web_url = os.environ.get("APP_URL", "https://plb-horoscope.vercel.app")
-                if channel_access_token and user_id.startswith("U"):
+                if not payload.get("silent") and channel_access_token and user_id.startswith("U"):
                     try:
                         horoscope = compute_user_horoscope(user)
                         user = record_user_check(user_id, horoscope.get("overallScore", 80)) or get_user(user_id) or user
