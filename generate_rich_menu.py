@@ -133,15 +133,15 @@ def generate_pastel_canva_rich_menu(output_path="rich_menu.png"):
             "bg": (253, 236, 245, 255),          # Soft Strawberry Milk Pink
             "border": (249, 168, 212, 255),      # Pink Pastel
             "sparkle": (244, 114, 182, 160),
-            "tag_text": "99 ใบมงคล",
+            "tag_text": "เลี้ยงกาแฟ",
             "tag_bg": (255, 255, 255, 235),
             "tag_color": (190, 24, 93),
-            "title": "เสี่ยงเซียมซี",
-            "sub": "เขย่ารับคำทำนายประจำวัน",
-            "btn_text": "เขย่าเซียมซี ›",
+            "title": "สนับสนุนแม่หมอ",
+            "sub": "PromptPay QR • บำรุงระบบ",
+            "btn_text": "สแกน QR สนับสนุน ›",
             "btn_bg": (244, 114, 182, 255),      # Soft Bubblegum Rose
             "btn_fg": (255, 255, 255),
-            "asset": "card_5_siamsee.jpg"
+            "asset": "card_6_support.jpg"
         },
         {
             "rect": (1684, 858, 2466, 1652),

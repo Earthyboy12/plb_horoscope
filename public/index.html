@@ -384,7 +384,11 @@
           <span>✏️</span>
           <span id="btnEditLabel">ข้อมูลเกิด</span>
         </button>
-        <button onclick="toggleShareModal(true)" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold text-[#BE185D] bg-[#FCE7F3] hover:bg-[#FBCFE8] border border-[#F9A8D4] rounded-full transition-all active:scale-95 shadow-sm">
+        <button onclick="toggleDonateModal(true)" class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-bold text-[#BE185D] bg-[#FCE7F3] hover:bg-[#FBCFE8] border border-[#F9A8D4] rounded-full transition-all active:scale-95 shadow-sm">
+          <span>☕</span>
+          <span class="hidden sm:inline">สนับสนุนแม่หมอ</span>
+        </button>
+        <button onclick="toggleShareModal(true)" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs font-bold text-[#6D28D9] bg-[#F3ECFF] hover:bg-[#EDE9FE] border border-[#DDD6FE] rounded-full transition-all active:scale-95 shadow-sm">
           <span>🎀</span>
           <span class="hidden sm:inline">แชร์</span>
         </button>
@@ -797,12 +801,59 @@
         <span class="text-lg leading-none">🎰</span>
         <span class="text-[10px] font-medium mt-1">เลขเด็ด</span>
       </button>
-      <button onclick="setCategoryTab('siamsee')" id="dock-siamsee" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#7E6F91]">
-        <span class="text-lg leading-none">🥠</span>
-        <span class="text-[10px] font-medium mt-1">เซียมซี</span>
+      <button onclick="toggleDonateModal(true)" id="dock-donate" class="dock-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#BE185D] bg-[#FDF2F8] font-semibold">
+        <span class="text-lg leading-none">☕</span>
+        <span class="text-[10px] mt-1">สนับสนุน</span>
       </button>
     </div>
   </nav>
+
+  <!-- Cute Canva Pastel Support / Donate PromptPay QR Modal -->
+  <div id="donateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#3D2C4E]/45 backdrop-blur-md">
+    <div class="bg-[#FFFBF7] border-2 border-[#FBCFE8] rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-pink-100 px-5 py-4 bg-[#FDF2F8]">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">☕</span>
+          <div>
+            <h3 class="text-base font-extrabold text-[#BE185D]">ร่วมสนับสนุนแม่หมอ PLB 💖</h3>
+            <p class="text-[11px] text-[#6B5B7B]">ค่าน้ำชา กาแฟ & ค่าเซิร์ฟเวอร์เปิดดูดวงฟรี ✨</p>
+          </div>
+        </div>
+        <button onclick="toggleDonateModal(false)" class="text-[#7E6F91] hover:text-[#3D2C4E] p-1.5 rounded-full hover:bg-pink-100 text-base font-bold transition-all">✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-center">
+        <p class="text-xs sm:text-sm text-[#4A3B5C] leading-relaxed">
+          ขอบพระคุณทุกท่านจากใจจริงครับ 🙏<br>
+          ทุกกำลังใจช่วยให้ระบบดูดวงฟรีและ LINE OA พัฒนาต่อไปได้อย่างต่อเนื่องครับ 🧸✨
+        </p>
+
+        <!-- PromptPay QR Card -->
+        <div class="bg-white border-2 border-[#FBCFE8] rounded-3xl p-4 shadow-sm inline-block w-full">
+          <a href="/qr_donate.jpg" target="_blank" class="block">
+            <img src="/qr_donate.jpg" alt="PromptPay QR สนับสนุนแม่หมอ PLB" class="w-56 h-auto sm:w-64 mx-auto rounded-2xl border border-pink-100 shadow-sm">
+          </a>
+          <div class="mt-3 pt-3 border-t border-pink-100 space-y-0.5">
+            <div class="text-[11px] font-bold text-[#BE185D]">💳 บัญชีพร้อมเพย์ (PromptPay)</div>
+            <div class="text-sm font-extrabold text-[#3D2C4E]">นาย เสฏฐพงศ์ เลิศสกุลบรรลือ</div>
+            <div class="text-[11px] text-[#7E6F91]">MR SETHAPONG LERTSAKULBUNLUE</div>
+            <div class="text-xs font-bold text-[#0369A1] pt-0.5">🏦 พร้อมเพย์ (PromptPay) • ttb touch</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <a href="/qr_donate.jpg" download="PLB_PromptPay_QR.jpg" class="flex-1 py-2.5 px-4 rounded-full bg-gradient-to-r from-pink-400 to-rose-400 hover:opacity-95 text-white font-bold text-xs shadow-sm transition-all text-center">
+            📥 บันทึกรูป QR Code
+          </a>
+          <a href="/qr_donate.jpg" target="_blank" class="flex-1 py-2.5 px-4 rounded-full bg-[#F3ECFF] hover:bg-[#EDE9FE] text-[#6D28D9] font-bold text-xs border border-[#DDD6FE] transition-all text-center">
+            🔍 เปิดรูปเต็มจอ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Astronomical Deep-Dive Modal -->
   
@@ -6624,11 +6675,23 @@
     window.open('/share_poster.jpg', '_blank');
   }
 
-  // URL Query & Hash Listener (?tab=lottery|shirt|all|career|finance|love|health|monthly|synastry|lucky|siamsee)
+  function toggleDonateModal(show) {
+    const m = document.getElementById('donateModal');
+    if (!m) return;
+    if (show) m.classList.remove('hidden');
+    else m.classList.add('hidden');
+  }
+
+  // URL Query & Hash Listener (?tab=lottery|shirt|all|career|finance|love|health|monthly|synastry|lucky|siamsee|donate)
   function handleUrlHash() {
     const sp = new URLSearchParams(window.location.search);
     const qTab = (sp.get('tab') || '').toLowerCase();
     const h = (window.location.hash || '').toLowerCase();
+
+    if (qTab === 'donate' || qTab === 'support' || h === '#donate' || h === '#support') {
+      toggleDonateModal(true);
+      return;
+    }
 
     const validTabs = ['all', 'shirt', 'lottery', 'career', 'finance', 'love', 'health', 'monthly', 'synastry', 'lucky', 'siamsee', 'wallpapers', 'story', 'share'];
     if (qTab && validTabs.includes(qTab)) {

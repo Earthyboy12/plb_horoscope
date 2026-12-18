@@ -63,13 +63,13 @@ RICH_MENU_SCHEMA = {
                 "text": "เลือกหมวดอยากจะดูหมวดไหน"
             }
         },
-        # 5. Bottom-Center: เสี่ยงเซียมซี 99 ใบ
+        # 5. Bottom-Center: สนับสนุนแม่หมอ (PromptPay QR)
         {
             "bounds": {"x": 833, "y": 843, "width": 834, "height": 843},
             "action": {
                 "type": "message",
-                "label": "เสี่ยงเซียมซี",
-                "text": "เซียมซี"
+                "label": "สนับสนุนแม่หมอ",
+                "text": "สนับสนุนแม่หมอ"
             }
         },
         # 6. Bottom-Right: แชร์ให้เพื่อน

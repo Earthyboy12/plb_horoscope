@@ -1766,45 +1766,47 @@ def build_donation_flex(
     qr_url: str = "https://plb-horoscope.vercel.app/qr_donate.jpg",
     account_en: str = "MR SETHAPONG LERTSAKULBUNLUE"
 ) -> dict:
-    """Build the donation / support flex card."""
+    """Build a cute Canva-pastel donation / support flex card with PromptPay QR."""
     return {
         "type": "flex",
-        "altText": f"☕ ข้อมูลสนับสนุนแม่หมอ PLB ({account_name})",
+        "altText": f"☕ ร่วมสนับสนุนแม่หมอ PLB ({account_name})",
         "contents": {
             "type": "bubble",
             "size": "mega",
             "header": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b0f19",
-                "paddingAll": "16px",
+                "backgroundColor": "#FDF2F8",
+                "paddingAll": "18px",
                 "contents": [
-                    {"type": "text", "text": "☕ ร่วมสนับสนุนแม่หมอ PLB", "weight": "bold", "color": "#f59e0b", "size": "md"},
-                    {"type": "text", "text": "สมทบทุนค่าเซิร์ฟเวอร์ & พัฒนาระบบดูดวงฟรี ✨", "color": "#94a3b8", "size": "xxs", "margin": "xs"}
+                    {"type": "text", "text": "☕ ร่วมสนับสนุนแม่หมอ PLB 💖", "weight": "bold", "color": "#BE185D", "size": "md"},
+                    {"type": "text", "text": "สมทบทุนค่าน้ำชา กาแฟ & ค่าเซิร์ฟเวอร์ดูดวงฟรี ✨", "color": "#6B5B7B", "size": "xs", "margin": "xs", "wrap": True}
                 ]
             },
             "body": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0f172a",
+                "backgroundColor": "#FFFFFF",
                 "paddingAll": "16px",
+                "spacing": "md",
                 "contents": [
-                    {"type": "text", "text": "ขอบพระคุณทุกท่านจากใจจริงครับ 🙏", "weight": "bold", "size": "sm", "color": "#f8fafc"},
-                    {"type": "text", "text": "เงินสนับสนุนของคุณช่วยเป็นค่าน้ำชา กาแฟ และค่าเซิร์ฟเวอร์พัฒนาระบบคำนวณโหราศาสตร์ไทยชั้นสูง เพื่อเปิดบริการฟรีแก่ทุกคนอย่างต่อเนื่องครับ ✨", "size": "xs", "color": "#cbd5e1", "wrap": True, "margin": "xs"},
+                    {"type": "text", "text": "ขอบพระคุณทุกท่านจากใจจริงครับ 🙏✨", "weight": "bold", "size": "sm", "color": "#3D2C4E"},
+                    {"type": "text", "text": "เงินสนับสนุนของคุณช่วยเป็นค่าน้ำชา กาแฟ และค่าเซิร์ฟเวอร์พัฒนาระบบดูดวงฟรีให้ทุกคนใช้งานได้อย่างต่อเนื่องครับ 🧸", "size": "xs", "color": "#5B4E6D", "wrap": True},
                     {
                         "type": "box",
                         "layout": "vertical",
-                        "margin": "md",
-                        "backgroundColor": "#1e293b",
-                        "cornerRadius": "12px",
+                        "backgroundColor": "#FFFBF7",
+                        "borderColor": "#FBCFE8",
+                        "borderWidth": "1.5px",
+                        "cornerRadius": "16px",
                         "paddingAll": "14px",
                         "contents": [
-                            {"type": "text", "text": "💳 บัญชีพร้อมเพย์ (PromptPay):", "size": "xs", "weight": "bold", "color": "#38bdf8"},
-                            {"type": "text", "text": account_name, "size": "md", "weight": "bold", "color": "#fbbf24", "margin": "xs"},
-                            {"type": "text", "text": account_en, "size": "xxs", "color": "#94a3b8", "margin": "xs"},
-                            {"type": "text", "text": f"🏦 {bank_info}", "size": "xs", "color": "#38bdf8", "weight": "bold", "margin": "xs"},
-                            {"type": "separator", "margin": "sm", "color": "#334155"},
-                            {"type": "text", "text": "💡 แตะที่รูปภาพ QR Code ด้านบน เพื่อเปิดเต็มจอ บันทึกภาพลงมือถือ หรือสแกนผ่านแอปธนาคารได้ทันทีครับ", "size": "xxs", "color": "#cbd5e1", "wrap": True, "margin": "sm"}
+                            {"type": "text", "text": "💳 บัญชีพร้อมเพย์ (PromptPay):", "size": "xs", "weight": "bold", "color": "#BE185D"},
+                            {"type": "text", "text": account_name, "size": "md", "weight": "bold", "color": "#3D2C4E", "margin": "xs"},
+                            {"type": "text", "text": account_en, "size": "xxs", "color": "#7E6F91", "margin": "xs"},
+                            {"type": "text", "text": f"🏦 {bank_info}", "size": "xs", "color": "#0369A1", "weight": "bold", "margin": "xs"},
+                            {"type": "separator", "margin": "sm", "color": "#FCE7F3"},
+                            {"type": "text", "text": "💡 แตะที่รูปภาพ QR Code ด้านบน เพื่อเปิดเต็มจอ บันทึกภาพลงมือถือ หรือสแกนผ่านแอปธนาคารได้ทันทีครับ", "size": "xxs", "color": "#5B4E6D", "wrap": True, "margin": "sm"}
                         ]
                     }
                 ]
@@ -1812,14 +1814,14 @@ def build_donation_flex(
             "footer": {
                 "type": "box",
                 "layout": "vertical",
-                "backgroundColor": "#0b0f19",
-                "paddingAll": "12px",
-                "spacing": "xs",
+                "backgroundColor": "#FFFBF7",
+                "paddingAll": "14px",
+                "spacing": "sm",
                 "contents": [
                     {
                         "type": "button",
                         "style": "primary",
-                        "color": "#f59e0b",
+                        "color": "#EC4899",
                         "height": "sm",
                         "action": {
                             "type": "uri",
@@ -1828,31 +1830,41 @@ def build_donation_flex(
                         }
                     },
                     {
-                        "type": "button",
-                        "style": "secondary",
-                        "color": "#1e293b",
-                        "height": "sm",
-                        "action": {
-                            "type": "postback",
-                            "label": "🌟 ดูสรุปดวงประจำวัน",
-                            "data": "action=daily_summary",
-                            "displayText": "สรุปดวงประจำวัน"
-                        }
-                    },
-                    {
-                        "type": "button",
-                        "style": "secondary",
-                        "color": "#1e293b",
-                        "height": "sm",
-                        "action": {
-                            "type": "uri",
-                            "label": "👥 ชวนเพื่อนดูดวง",
-                            "uri": "https://line.me/R/nv/recommendOA/@374xcoto"
-                        }
+                        "type": "box",
+                        "layout": "horizontal",
+                        "spacing": "sm",
+                        "contents": [
+                            {
+                                "type": "button",
+                                "style": "secondary",
+                                "color": "#FFF4D9",
+                                "height": "sm",
+                                "action": {
+                                    "type": "postback",
+                                    "label": "🌟 ดูดวงรายวัน",
+                                    "data": "action=daily_summary",
+                                    "displayText": "สรุปดวงประจำวัน"
+                                },
+                                "flex": 1
+                            },
+                            {
+                                "type": "button",
+                                "style": "secondary",
+                                "color": "#E2F9EF",
+                                "height": "sm",
+                                "action": {
+                                    "type": "message",
+                                    "label": "🎰 ขอเลขเด็ด",
+                                    "text": "ขอเลขเด็ด"
+                                },
+                                "flex": 1
+                            }
+                        ]
                     }
                 ]
             }
-        }
+        },
+        "quickReply": get_category_quick_reply()
     }
 
 def get_category_quick_reply() -> dict:
@@ -1895,8 +1907,8 @@ def get_category_quick_reply() -> dict:
                 "type": "action",
                 "action": {
                     "type": "message",
-                    "label": "🥠 เซียมซี 99 ใบ",
-                    "text": "เซียมซี"
+                    "label": "☕ สนับสนุนแม่หมอ",
+                    "text": "สนับสนุนแม่หมอ"
                 }
             },
             {

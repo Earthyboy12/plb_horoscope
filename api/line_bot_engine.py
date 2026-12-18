@@ -1055,7 +1055,7 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
                         {"type": "action", "action": {"type": "message", "label": "👕 สีเสื้อมงคล", "text": "สีเสื้อมงคล"}},
                         {"type": "action", "action": {"type": "message", "label": "🎰 ขอเลขเด็ด", "text": "ขอเลขเด็ด"}},
                         {"type": "action", "action": {"type": "message", "label": "🔮 หมวดอื่น ๆ", "text": "เลือกหมวดอยากจะดูหมวดไหน"}},
-                        {"type": "action", "action": {"type": "message", "label": "🥠 เซียมซี 99 ใบ", "text": "เซียมซี"}},
+                        {"type": "action", "action": {"type": "message", "label": "☕ สนับสนุนแม่หมอ", "text": "สนับสนุนแม่หมอ"}},
                         {"type": "action", "action": {"type": "message", "label": "📍 เปลี่ยนสถานที่จร", "text": "เปลี่ยนสถานที่จร"}}
                     ]
                 }
