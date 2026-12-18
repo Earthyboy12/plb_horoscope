@@ -1488,31 +1488,13 @@ def send_noon_reminder_broadcast(web_url: str = "https://plb-horoscope.vercel.ap
 
 def is_thai_lottery_day(dt=None) -> bool:
     """
-    Check if the given date is an official Thai Government Lottery draw date (วันหวยออก).
-    Standard draws: 1st and 16th of each month.
-    Official Government Lottery Office (GLO) regular holiday shifts:
-      - 17 January (moved from 16 Jan due to Teacher's Day / วันครู)
-      - 2 May (moved from 1 May due to National Labour Day / วันแรงงานแห่งชาติ)
-      - 30 December (moved from 1 Jan New Year)
+    Check if the given date is a Thai lottery draw date (strictly 1st and 16th of every month).
     """
     if dt is None:
         dt = (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).date()
     elif isinstance(dt, datetime.datetime):
         dt = dt.date()
-        
-    day = dt.day
-    month = dt.month
-    if month == 1:
-        # 1 Jan is moved to 30 Dec; 16 Jan is moved to 17 Jan (Teacher's Day)
-        return day == 17
-    elif month == 5:
-        # 1 May is moved to 2 May (National Labour Day)
-        return day in (2, 16)
-    elif month == 12:
-        # Standard 1, 16 plus 30 Dec (New Year draw moved from 1 Jan)
-        return day in (1, 16, 30)
-    else:
-        return day in (1, 16)
+    return dt.day in (1, 16)
 
 def send_morning_reminder_broadcast(web_url: str = "https://plb-horoscope.vercel.app", channel_access_token: str = "", force: bool = False) -> dict:
     """

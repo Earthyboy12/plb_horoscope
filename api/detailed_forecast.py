@@ -459,12 +459,10 @@ def synthesize_detailed_categories(asc_sign, asc_name, moon_house_id, moon_house
 
 def resolve_lottery_draw_target(target_dt: datetime.date):
     """
-    Determines the current or upcoming official Thai Government Lottery draw date (วันออกสลากกินแบ่งรัฐบาล).
-    Standard draws: 1st and 16th of each month.
-    Official GLO holiday shifts:
-      - 17 Jan (moved from 16 Jan due to Teacher's Day)
-      - 2 May (moved from 1 May due to Labour Day)
-      - 30 Dec (moved from 1 Jan New Year)
+    Determines the current or upcoming Thai lottery draw date strictly on the 1st and 16th of every month.
+      - Day 1        -> 1st of current month
+      - Day 2 .. 16  -> 16th of current month
+      - Day 17 .. 31 -> 1st of next month
     """
     y, m, d = target_dt.year, target_dt.month, target_dt.day
     THAI_FULL_MONTHS = ['', 'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -473,41 +471,14 @@ def resolve_lottery_draw_target(target_dt: datetime.date):
                          'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
     WEEKDAY_NAMES = ['วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์', 'วันอาทิตย์']
 
-    if m == 1:
-        if d <= 17:
-            draw_date = datetime.date(y, 1, 17)
-        else:
-            draw_date = datetime.date(y, 2, 1)
-    elif m == 4:
-        if d <= 16:
-            draw_date = datetime.date(y, 4, 16)
-        else:
-            draw_date = datetime.date(y, 5, 2)
-    elif m == 5:
-        if d <= 2:
-            draw_date = datetime.date(y, 5, 2)
-        elif d <= 16:
-            draw_date = datetime.date(y, 5, 16)
-        else:
-            draw_date = datetime.date(y, 6, 1)
-    elif m == 12:
-        if d <= 1:
-            draw_date = datetime.date(y, 12, 1)
-        elif d <= 16:
-            draw_date = datetime.date(y, 12, 16)
-        elif d <= 30:
-            draw_date = datetime.date(y, 12, 30)
-        else:
-            draw_date = datetime.date(y + 1, 1, 17)
+    if d <= 1:
+        draw_date = datetime.date(y, m, 1)
+    elif d <= 16:
+        draw_date = datetime.date(y, m, 16)
     else:
-        if d <= 1:
-            draw_date = datetime.date(y, m, 1)
-        elif d <= 16:
-            draw_date = datetime.date(y, m, 16)
-        else:
-            nm = m + 1 if m < 12 else 1
-            ny = y if m < 12 else y + 1
-            draw_date = datetime.date(ny, nm, 1)
+        nm = m + 1 if m < 12 else 1
+        ny = y if m < 12 else y + 1
+        draw_date = datetime.date(ny, nm, 1)
 
     is_today_draw = (target_dt == draw_date)
     draw_day_name = WEEKDAY_NAMES[draw_date.weekday()]
