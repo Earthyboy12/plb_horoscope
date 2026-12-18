@@ -57,7 +57,7 @@ class handler(BaseHTTPRequestHandler):
         forwarded = self.headers.get('x-forwarded-uri', '')
         check_str = f"{self.path} {matched} {forwarded}".lower()
 
-        if 'storage-status' in check_str or 'storage_status' in check_str or 'redis' in check_str:
+        if 'storage-status' in check_str or 'storage_status' in check_str:
             status_info = get_storage_status()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -176,11 +176,20 @@ class handler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": str(e), "trace": traceback.format_exc()}).encode('utf-8'))
             return
 
-        # 2. LIFF Registration / Transit Location
-        if ('line/register' in check_str or payload.get("action") in ("register_natal", "update_transit")) and ('daily' not in check_str and 'synastry' not in check_str and 'wedding' not in check_str):
+        # 2. LIFF Registration / Transit Location / Delete Profile
+        if ('line/register' in check_str or payload.get("action") in ("register_natal", "update_transit", "delete_profile")) and ('daily' not in check_str and 'synastry' not in check_str and 'wedding' not in check_str):
             try:
                 action = payload.get("action", "register_natal")
                 user_id = payload.get("line_user_id", "")
+
+                if action == "delete_profile":
+                    delete_user(user_id)
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'application/json; charset=utf-8')
+                    self.send_cors_headers()
+                    self.end_headers()
+                    self.wfile.write(json.dumps({'success': True, 'deleted': True}, ensure_ascii=False).encode('utf-8'))
+                    return
 
                 if action == "update_transit":
                     prov = payload.get("transit_province") or payload.get("transitProvince", "กรุงเทพมหานคร")
