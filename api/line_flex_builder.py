@@ -337,6 +337,12 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
     
     transit = horoscope.get("transitLocation", {})
     transit_prov = transit.get("province", "กรุงเทพมหานคร")
+    if transit.get("isAbroad"):
+        t_flag = transit.get("countryFlag") or "🌍"
+        t_tz = transit.get("tzLabel") or ""
+        transit_display = f"{t_flag} {transit_prov}" + (f" ({t_tz})" if t_tz else "")
+    else:
+        transit_display = transit_prov
     
     cats = horoscope.get("categories", {})
     overall = cats.get("overall", {})
@@ -382,7 +388,7 @@ def build_daily_summary_flex(user: dict, horoscope: dict, liff_url: str = "", we
                     },
                     {
                         "type": "text",
-                        "text": f"คุณ {user_name} • ลัคนาราศี{asc_name} • {transit_prov}",
+                        "text": f"คุณ {user_name} • ลัคนาราศี{asc_name} • {transit_display}",
                         "color": "#6B5B7B",
                         "size": "xs",
                         "margin": "xs",

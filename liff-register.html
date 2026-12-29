@@ -6,6 +6,7 @@
   <title>ลงทะเบียนดวงชะตา & สถานที่จร - PLB โหราศาสตร์</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="siamsee-data.js"></script>
+  <script src="world-countries.js"></script>
   <script>
   // ===========================================================================
   // RETENTION SYSTEM: SIAMSEE ORACLE, LUCKY WALLPAPERS, & STORY SHORTCUTS
@@ -584,15 +585,24 @@
             </p>
 
             <!-- Quick Toggle Checkbox -->
-            <label class="flex items-center gap-2.5 p-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl cursor-pointer hover:border-cyan-500/50 transition-colors mb-3">
+            <label class="flex items-center gap-2.5 p-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl cursor-pointer hover:border-cyan-500/50 transition-colors mb-2.5">
               <input type="checkbox" id="sameAsBirthCheckbox" checked onchange="onSameAsBirthToggle()" class="w-4 h-4 rounded text-cyan-500 focus:ring-0 bg-slate-800 border-slate-600">
               <span class="text-xs font-bold text-slate-200">ปัจจุบันอาศัยอยู่ที่เดียวกับจังหวัดที่เกิด</span>
+            </label>
+
+            <!-- Optional Separate Menu for Abroad Users -->
+            <label class="flex items-center justify-between gap-2.5 p-2.5 bg-sky-950/50 border border-sky-500/40 rounded-xl cursor-pointer hover:border-sky-400 transition-colors mb-3">
+              <span class="flex items-center gap-2.5">
+                <input type="checkbox" id="natalAbroadCheckbox" onchange="onNatalAbroadToggle()" class="w-4 h-4 rounded text-sky-400 focus:ring-0 bg-slate-800 border-sky-500">
+                <span class="text-xs font-bold text-sky-200">🌍 อยู่ต่างประเทศ (Optional — เลือกประเทศทั่วโลก)</span>
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">แยกเมนู</span>
             </label>
 
             <!-- Transit Province & District (shown if unchecked) -->
             <div id="transitLocationWrapper" class="hidden space-y-3 p-3 bg-slate-950/60 border border-cyan-500/30 rounded-xl">
               <div>
-                <label class="block text-[11px] font-bold text-cyan-300 mb-1">จังหวัดที่คุณพำนักอยู่วันนี้</label>
+                <label class="block text-[11px] font-bold text-cyan-300 mb-1">จังหวัดที่คุณพำนักอยู่วันนี้ (ในไทย)</label>
                 <select id="natalTransitProvinceSelect" onchange="onNatalTransitProvinceChange()"
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
                   <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
@@ -605,6 +615,21 @@
                   <option value="พระนคร">พระนคร</option>
                 </select>
                 <input type="text" id="natalTransitDistrictCustom" placeholder="ระบุอำเภอพำนัก" class="hidden w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 mt-1">
+              </div>
+            </div>
+
+            <!-- Optional Abroad Country Dropdown (shown if natalAbroadCheckbox checked) -->
+            <div id="natalAbroadWrapper" class="hidden space-y-2.5 p-3 bg-sky-950/40 border border-sky-500/40 rounded-xl">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-sky-300">✈️ เลือกประเทศที่พำนักปัจจุบัน (ครบทุกประเทศ)</span>
+                <button type="button" onclick="setNatalAbroad(false)" class="text-[10px] text-slate-400 hover:text-white underline">🇹🇭 เลือกในไทย</button>
+              </div>
+              <input type="text" id="natalCountrySearch" oninput="filterLiffCountry('natalTransitCountrySelect', 'natalCountryMeta', this.value)" placeholder="🔍 ค้นหาประเทศ เช่น ญี่ปุ่น, Japan, USA, UK..."
+                class="w-full bg-slate-900 border border-sky-500/40 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+              <select id="natalTransitCountrySelect" onchange="updateLiffCountryMeta('natalTransitCountrySelect', 'natalCountryMeta')"
+                class="w-full bg-slate-900 border border-sky-500/40 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></select>
+              <div id="natalCountryMeta" class="text-[11px] text-sky-200/90 bg-slate-900/70 border border-sky-500/20 rounded-lg px-2.5 py-1.5">
+                📍 พิกัดอ้างอิง: 🇯🇵 ญี่ปุ่น — โตเกียว (Japan) • UTC+9
               </div>
             </div>
           </div>
@@ -653,23 +678,48 @@
 
       <form id="transitForm" onsubmit="handleTransitSubmit(event)">
         <div class="space-y-4">
-          <!-- Province -->
-          <div>
-            <label class="block text-xs font-bold text-cyan-300 mb-1">จังหวัดที่คุณพำนักอยู่วันนี้</label>
-            <select id="transitProvinceSelect" required onchange="onTransitProvinceChange()"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
-              <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
-            </select>
+          <!-- Optional Separate Toggle for Abroad Users -->
+          <label class="flex items-center justify-between gap-2.5 p-2.5 bg-sky-950/50 border border-sky-500/40 rounded-xl cursor-pointer hover:border-sky-400 transition-colors">
+            <span class="flex items-center gap-2.5">
+              <input type="checkbox" id="transitAbroadCheckbox" onchange="onTransitAbroadToggle()" class="w-4 h-4 rounded text-sky-400 focus:ring-0 bg-slate-800 border-sky-500">
+              <span class="text-xs font-bold text-sky-200">🌍 อยู่ต่างประเทศ (Optional — เลือกประเทศทั่วโลก)</span>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-semibold">แยกเมนู</span>
+          </label>
+
+          <!-- Domestic Thailand Province & District -->
+          <div id="transitDomesticWrapper" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-cyan-300 mb-1">จังหวัดที่คุณพำนักอยู่วันนี้ (ในประเทศไทย)</label>
+              <select id="transitProvinceSelect" onchange="onTransitProvinceChange()"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="กรุงเทพมหานคร">กรุงเทพมหานคร</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cyan-300 mb-1">เขต/อำเภอ (ถ้ามี)</label>
+              <select id="transitDistrictSelect"
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+                <option value="พระนคร">พระนคร</option>
+              </select>
+              <input type="text" id="transitDistrictCustom" placeholder="ระบุอำเภอพำนัก" class="hidden w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 mt-1">
+            </div>
           </div>
 
-          <!-- District -->
-          <div>
-            <label class="block text-xs font-bold text-cyan-300 mb-1">เขต/อำเภอ (ถ้ามี)</label>
-            <select id="transitDistrictSelect"
-              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
-              <option value="พระนคร">พระนคร</option>
-            </select>
-            <input type="text" id="transitDistrictCustom" placeholder="ระบุอำเภอพำนัก" class="hidden w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400 mt-1">
+          <!-- Optional Abroad Country Selector -->
+          <div id="transitAbroadWrapper" class="hidden space-y-3 p-3.5 bg-sky-950/40 border border-sky-500/40 rounded-xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-300">✈️ เลือกประเทศที่พำนักปัจจุบัน (ครบทุกประเทศ)</span>
+              <button type="button" onclick="setTransitAbroad(false)" class="text-[10px] text-slate-400 hover:text-white underline">🇹🇭 กลับไปเลือกในไทย</button>
+            </div>
+            <input type="text" id="transitCountrySearch" oninput="filterLiffCountry('transitCountrySelect', 'transitCountryMeta', this.value)" placeholder="🔍 ค้นหาประเทศ เช่น ญี่ปุ่น, Japan, USA, UK..."
+              class="w-full bg-slate-900 border border-sky-500/40 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+            <select id="transitCountrySelect" onchange="updateLiffCountryMeta('transitCountrySelect', 'transitCountryMeta')"
+              class="w-full bg-slate-900 border border-sky-500/40 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-400"></select>
+            <div id="transitCountryMeta" class="text-[11px] text-sky-200/90 bg-slate-900/70 border border-sky-500/20 rounded-lg px-2.5 py-1.5">
+              📍 พิกัดอ้างอิง: 🇯🇵 ญี่ปุ่น — โตเกียว (Japan) • UTC+9
+            </div>
           </div>
 
           <div class="pt-4">
@@ -871,15 +921,145 @@
     // Toggle sameAsBirthCheckbox in Section 2
     function onSameAsBirthToggle() {
       const isSame = document.getElementById('sameAsBirthCheckbox').checked;
+      const abroadCb = document.getElementById('natalAbroadCheckbox');
       const wrapper = document.getElementById('transitLocationWrapper');
+      const abroadWrap = document.getElementById('natalAbroadWrapper');
       if (isSame) {
+        if (abroadCb) abroadCb.checked = false;
+        if (abroadWrap) abroadWrap.classList.add('hidden');
         wrapper.classList.add('hidden');
-        // Mirror birth province
         const bProv = document.getElementById('birthProvinceSelect').value;
         document.getElementById('natalTransitProvinceSelect').value = bProv;
         onNatalTransitProvinceChange();
       } else {
-        wrapper.classList.remove('hidden');
+        if (abroadCb && abroadCb.checked) {
+          wrapper.classList.add('hidden');
+          if (abroadWrap) abroadWrap.classList.remove('hidden');
+        } else {
+          wrapper.classList.remove('hidden');
+          if (abroadWrap) abroadWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    function setNatalAbroad(enabled) {
+      const cb = document.getElementById('natalAbroadCheckbox');
+      if (cb) cb.checked = Boolean(enabled);
+      onNatalAbroadToggle();
+    }
+
+    function onNatalAbroadToggle() {
+      const isAbroad = Boolean(document.getElementById('natalAbroadCheckbox')?.checked);
+      const sameCb = document.getElementById('sameAsBirthCheckbox');
+      const wrapper = document.getElementById('transitLocationWrapper');
+      const abroadWrap = document.getElementById('natalAbroadWrapper');
+      if (isAbroad) {
+        if (sameCb) sameCb.checked = false;
+        if (wrapper) wrapper.classList.add('hidden');
+        if (abroadWrap) abroadWrap.classList.remove('hidden');
+        const sel = document.getElementById('natalTransitCountrySelect');
+        if (sel && sel.options.length === 0) populateLiffCountryDropdown('natalTransitCountrySelect', 'natalCountryMeta', 'ญี่ปุ่น', '');
+      } else {
+        if (abroadWrap) abroadWrap.classList.add('hidden');
+        if (sameCb && !sameCb.checked && wrapper) wrapper.classList.remove('hidden');
+      }
+    }
+
+    function setTransitAbroad(enabled) {
+      const cb = document.getElementById('transitAbroadCheckbox');
+      if (cb) cb.checked = Boolean(enabled);
+      onTransitAbroadToggle();
+    }
+
+    function onTransitAbroadToggle() {
+      const isAbroad = Boolean(document.getElementById('transitAbroadCheckbox')?.checked);
+      const domWrap = document.getElementById('transitDomesticWrapper');
+      const abroadWrap = document.getElementById('transitAbroadWrapper');
+      if (isAbroad) {
+        if (domWrap) domWrap.classList.add('hidden');
+        if (abroadWrap) abroadWrap.classList.remove('hidden');
+        const sel = document.getElementById('transitCountrySelect');
+        if (sel && sel.options.length === 0) populateLiffCountryDropdown('transitCountrySelect', 'transitCountryMeta', 'ญี่ปุ่น', '');
+      } else {
+        if (domWrap) domWrap.classList.remove('hidden');
+        if (abroadWrap) abroadWrap.classList.add('hidden');
+      }
+    }
+
+    function populateLiffCountryDropdown(selectId, metaId, selectedTh, query) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      const countries = window.WORLD_COUNTRIES || [];
+      const q = (query || '').trim().toLowerCase();
+      const filtered = q
+        ? countries.filter(c =>
+            c.th.toLowerCase().includes(q) ||
+            c.en.toLowerCase().includes(q) ||
+            (c.capital && c.capital.toLowerCase().includes(q))
+          )
+        : countries;
+
+      select.innerHTML = '';
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = selectedTh || 'ญี่ปุ่น';
+        opt.textContent = 'ไม่พบประเทศที่ค้นหา — ลองพิมพ์คำอื่นครับ';
+        select.appendChild(opt);
+        return;
+      }
+
+      const targetVal = selectedTh || (filtered[0] && filtered[0].th) || 'ญี่ปุ่น';
+      if (!q) {
+        const popGroup = document.createElement('optgroup');
+        popGroup.label = '🌟 ประเทศยอดนิยม';
+        filtered.filter(c => c.popular).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === targetVal) opt.selected = true;
+          popGroup.appendChild(opt);
+        });
+        select.appendChild(popGroup);
+
+        const allGroup = document.createElement('optgroup');
+        allGroup.label = `🌍 ทุกประเทศทั่วโลก (${filtered.length} ประเทศ)`;
+        [...filtered].sort((a, b) => a.th.localeCompare(b.th, 'th')).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === targetVal && !popGroup.querySelector('option[selected]')) opt.selected = true;
+          allGroup.appendChild(opt);
+        });
+        select.appendChild(allGroup);
+      } else {
+        filtered.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === targetVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      if (select.value !== targetVal && filtered.some(c => c.th === targetVal)) {
+        select.value = targetVal;
+      }
+      updateLiffCountryMeta(selectId, metaId);
+    }
+
+    function filterLiffCountry(selectId, metaId, query) {
+      const select = document.getElementById(selectId);
+      const prev = select ? select.value : 'ญี่ปุ่น';
+      populateLiffCountryDropdown(selectId, metaId, prev, query);
+    }
+
+    function updateLiffCountryMeta(selectId, metaId) {
+      const select = document.getElementById(selectId);
+      const meta = document.getElementById(metaId);
+      if (!select || !meta) return;
+      const c = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[select.value]) || null;
+      if (c) {
+        meta.textContent = `📍 พิกัดอ้างอิง: ${c.flag} ${c.th} — ${c.capital} (${c.en}) • ${c.tzLabel}`;
       }
     }
 
@@ -943,6 +1123,8 @@
       onBirthProvinceChange();
       onTransitProvinceChange();
       onNatalTransitProvinceChange();
+      populateLiffCountryDropdown('natalTransitCountrySelect', 'natalCountryMeta', 'ญี่ปุ่น', '');
+      populateLiffCountryDropdown('transitCountrySelect', 'transitCountryMeta', 'ญี่ปุ่น', '');
     }
 
     function onBirthProvinceChange(savedDistrict = "") {
@@ -1101,6 +1283,9 @@
 
       if (window.location.hash === '#transit') {
         switchTab('transit');
+      } else if (window.location.hash === '#transit-abroad') {
+        switchTab('transit');
+        setTransitAbroad(true);
       }
 
       // 1. FIRST: Check localStorage for instant pre-fill (100% persistence on device)
@@ -1200,7 +1385,15 @@
           // Transit
           const tProv = u.transit_province || u.transitProvince || p || "กรุงเทพมหานคร";
           const tDist = u.transit_district || u.transitDistrict || (tProv === "กรุงเทพมหานคร" ? "พระนคร" : `อำเภอเมือง${tProv}`);
-          if (tProv && p && tProv !== p) {
+          const tIsAbroad = Boolean(u.transit_is_abroad || u.transitIsAbroad || (window.isWorldCountry && window.isWorldCountry(tProv)));
+          if (tIsAbroad) {
+            setNatalAbroad(true);
+            setTransitAbroad(true);
+            populateLiffCountryDropdown('natalTransitCountrySelect', 'natalCountryMeta', tProv, '');
+            populateLiffCountryDropdown('transitCountrySelect', 'transitCountryMeta', tProv, '');
+          } else if (tProv && p && tProv !== p) {
+            setNatalAbroad(false);
+            setTransitAbroad(false);
             document.getElementById('sameAsBirthCheckbox').checked = false;
             onSameAsBirthToggle();
             document.getElementById('natalTransitProvinceSelect').value = tProv;
@@ -1208,6 +1401,8 @@
             onNatalTransitProvinceChange(tDist);
             onTransitProvinceChange(tDist);
           } else {
+            setNatalAbroad(false);
+            setTransitAbroad(false);
             document.getElementById('sameAsBirthCheckbox').checked = true;
             onSameAsBirthToggle();
           }
@@ -1241,13 +1436,21 @@
             onBirthProvinceChange(u.birth_district || "");
           }
           if (u.transit_province) {
-            document.getElementById('transitProvinceSelect').value = u.transit_province;
-            onTransitProvinceChange(u.transit_district || "");
-            if (u.birth_province && u.transit_province !== u.birth_province) {
-              document.getElementById('sameAsBirthCheckbox').checked = false;
-              onSameAsBirthToggle();
-              document.getElementById('natalTransitProvinceSelect').value = u.transit_province;
-              onNatalTransitProvinceChange(u.transit_district || "");
+            const srvAbroad = Boolean(u.transit_is_abroad || (window.isWorldCountry && window.isWorldCountry(u.transit_province)));
+            if (srvAbroad) {
+              setNatalAbroad(true);
+              setTransitAbroad(true);
+              populateLiffCountryDropdown('natalTransitCountrySelect', 'natalCountryMeta', u.transit_province, '');
+              populateLiffCountryDropdown('transitCountrySelect', 'transitCountryMeta', u.transit_province, '');
+            } else {
+              document.getElementById('transitProvinceSelect').value = u.transit_province;
+              onTransitProvinceChange(u.transit_district || "");
+              if (u.birth_province && u.transit_province !== u.birth_province) {
+                document.getElementById('sameAsBirthCheckbox').checked = false;
+                onSameAsBirthToggle();
+                document.getElementById('natalTransitProvinceSelect').value = u.transit_province;
+                onNatalTransitProvinceChange(u.transit_district || "");
+              }
             }
           }
           // Safely merge with existing local profile so stats are never reset
@@ -1346,11 +1549,16 @@
       const bTime = document.getElementById('birthTimeInput').value || "08:30";
       const cMethod = document.querySelector('input[name="calcMethod"]:checked').value;
 
-      // Determine transit location
-      const sameAsBirth = document.getElementById('sameAsBirthCheckbox').checked;
+      // Determine transit location (domestic Thailand or optional abroad country)
+      const natalAbroad = Boolean(document.getElementById('natalAbroadCheckbox')?.checked);
+      const sameAsBirth = !natalAbroad && document.getElementById('sameAsBirthCheckbox').checked;
       let tProv = prov;
       let tDist = dist;
-      if (!sameAsBirth) {
+      if (natalAbroad) {
+        tProv = document.getElementById('natalTransitCountrySelect')?.value || 'ญี่ปุ่น';
+        const cInfo = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[tProv]) || null;
+        tDist = cInfo ? `${cInfo.capital} (${cInfo.en})` : tProv;
+      } else if (!sameAsBirth) {
         tProv = document.getElementById('natalTransitProvinceSelect').value || prov;
         tDist = document.getElementById('natalTransitDistrictSelect').value || (tProv === "กรุงเทพมหานคร" ? "พระนคร" : `อำเภอเมือง${tProv}`);
         if (tDist === 'other') {
@@ -1391,6 +1599,8 @@
         transit_province: tProv,
         transitDistrict: tDist,
         transit_district: tDist,
+        transitIsAbroad: natalAbroad,
+        transit_is_abroad: natalAbroad,
         check_count: checkCount,
         streak: streak,
         xp: xp,
@@ -1455,10 +1665,19 @@
       btn.disabled = true;
       btn.textContent = "กำลังอัปเดตสถานที่จร...";
 
-      const prov = document.getElementById('transitProvinceSelect').value;
-      let dist = document.getElementById('transitDistrictSelect').value;
-      if (dist === 'other') {
-        dist = document.getElementById('transitDistrictCustom').value.trim() || `อำเภอเมือง${prov}`;
+      const transitAbroad = Boolean(document.getElementById('transitAbroadCheckbox')?.checked);
+      let prov = '';
+      let dist = '';
+      if (transitAbroad) {
+        prov = document.getElementById('transitCountrySelect')?.value || 'ญี่ปุ่น';
+        const cInfo = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[prov]) || null;
+        dist = cInfo ? `${cInfo.capital} (${cInfo.en})` : prov;
+      } else {
+        prov = document.getElementById('transitProvinceSelect').value;
+        dist = document.getElementById('transitDistrictSelect').value;
+        if (dist === 'other') {
+          dist = document.getElementById('transitDistrictCustom').value.trim() || `อำเภอเมือง${prov}`;
+        }
       }
 
       const uId = document.getElementById('lineUserId').value || localStorage.getItem('plb_line_user_id') || `guest_${Date.now()}`;
@@ -1468,7 +1687,9 @@
         transitProvince: prov,
         transit_province: prov,
         transitDistrict: dist,
-        transit_district: dist
+        transit_district: dist,
+        transitIsAbroad: transitAbroad,
+        transit_is_abroad: transitAbroad
       };
 
       // Update local storage
@@ -1478,6 +1699,9 @@
         existing.transit_province = prov;
         existing.transitDistrict = dist;
         existing.transit_district = dist;
+        existing.transitIsAbroad = transitAbroad;
+        existing.transit_is_abroad = transitAbroad;
+        existing.isSameLocation = false;
         localStorage.setItem('plb_user_profile', JSON.stringify(existing));
         localStorage.setItem('plb_horo_birth_v4', JSON.stringify(existing));
       } catch (e) {}
@@ -1516,7 +1740,8 @@
         const bDist = data.birth_district || data.district || "";
         document.getElementById('confBirthProv').textContent = bDist ? `${bProv} (${bDist})` : bProv;
         const tProv = data.transit_province || data.transitProvince || bProv;
-        document.getElementById('confTransitProv').textContent = tProv;
+        const tCountry = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[tProv]) || null;
+        document.getElementById('confTransitProv').textContent = tCountry ? `${tCountry.flag} ${tCountry.th} (${tCountry.en})` : tProv;
       }
 
       document.getElementById('successCard').classList.remove('hidden');

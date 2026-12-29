@@ -16,6 +16,7 @@ for p in [base_dir, parent_dir]:
 
 try:
     from thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT
+    from world_countries import WORLD_COUNTRIES, resolve_country, format_tz_label
     from user_store import get_user, save_user, update_transit_location, record_user_check, delete_user, get_storage_status
     from line_bot_engine import (
         verify_signature,
@@ -29,6 +30,7 @@ try:
     from line_flex_builder import build_daily_summary_flex
 except ImportError:
     from api.thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT
+    from api.world_countries import WORLD_COUNTRIES, resolve_country, format_tz_label
     from api.user_store import get_user, save_user, update_transit_location, record_user_check, delete_user, get_storage_status
     from api.line_bot_engine import (
         verify_signature,
@@ -76,6 +78,24 @@ class handler(BaseHTTPRequestHandler):
             self.send_cors_headers()
             self.end_headers()
             self.wfile.write(json.dumps({'success': True, 'data': user_data}, ensure_ascii=False).encode('utf-8'))
+            return
+
+        if 'countr' in check_str:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_cors_headers()
+            self.end_headers()
+            countries_list = [
+                {
+                    'th': c['th'], 'en': c['en'], 'capital': c['capital'],
+                    'flag': c['flag'], 'lat': c['lat'], 'lng': c['lng'],
+                    'tz': c['tz'], 'tzLabel': format_tz_label(c['tz']),
+                    'popular': bool(c.get('popular', False))
+                }
+                for c in WORLD_COUNTRIES
+            ]
+            resp = {'success': True, 'data': countries_list}
+            self.wfile.write(json.dumps(resp, ensure_ascii=False).encode('utf-8'))
             return
 
         if 'province' in check_str:
@@ -192,7 +212,13 @@ class handler(BaseHTTPRequestHandler):
                     return
 
                 if action == "update_transit":
-                    prov = payload.get("transit_province") or payload.get("transitProvince", "กรุงเทพมหานคร")
+                    prov = (
+                        payload.get("transit_province")
+                        or payload.get("transitProvince")
+                        or payload.get("transit_country")
+                        or payload.get("transitCountry")
+                        or "กรุงเทพมหานคร"
+                    )
                     dist = payload.get("transit_district") or payload.get("transitDistrict", "")
                     user = update_transit_location(user_id, prov, dist)
                 else:
@@ -215,21 +241,31 @@ class handler(BaseHTTPRequestHandler):
                             make_liff_url(liff_target, user),
                             web_url
                         )
+                        t_country = resolve_country(user.get('transit_province', ''))
                         if action == "update_transit":
-                            msg_text = (
-                                f"📍 อัปเดตสถานที่จรสำเร็จเรียบร้อยแล้วครับ!\n"
-                                f"🧭 จังหวัดจรปัจจุบัน: {user.get('transit_province')}\n"
-                                f"🗺️ เขต/อำเภอ: {user.get('transit_district')}\n\n"
-                                f"แม่หมอได้คำนวณรุ่งอรุณและกระแสดาวจรตามพิกัดใหม่ให้คุณเรียบร้อยแล้วครับ ✨"
-                            )
+                            if t_country:
+                                msg_text = (
+                                    f"🌍 อัปเดตสถานที่จร (ต่างประเทศ) สำเร็จเรียบร้อยแล้วครับ!\n"
+                                    f"🧭 ประเทศจรปัจจุบัน: {t_country['flag']} {t_country['th']} ({t_country['en']})\n"
+                                    f"🕒 โซนเวลาท้องถิ่น: {format_tz_label(t_country['tz'])}\n\n"
+                                    f"แม่หมอได้คำนวณรุ่งอรุณและกระแสดาวจรตามพิกัดต่างประเทศให้คุณเรียบร้อยแล้วครับ ✨"
+                                )
+                            else:
+                                msg_text = (
+                                    f"📍 อัปเดตสถานที่จรสำเร็จเรียบร้อยแล้วครับ!\n"
+                                    f"🧭 จังหวัดจรปัจจุบัน: {user.get('transit_province')}\n"
+                                    f"🗺️ เขต/อำเภอ: {user.get('transit_district')}\n\n"
+                                    f"แม่หมอได้คำนวณรุ่งอรุณและกระแสดาวจรตามพิกัดใหม่ให้คุณเรียบร้อยแล้วครับ ✨"
+                                )
                         else:
+                            t_display = f"{t_country['flag']} {t_country['th']} ({t_country['en']})" if t_country else user.get('transit_province')
                             msg_text = (
                                 f"✅ ระบบบันทึกข้อมูลดวงชะตาของคุณเรียบร้อยแล้วครับ!\n\n"
                                 f"👤 ชื่อ: {user.get('name', 'ผู้ใช้')}\n"
                                 f"📅 วันเกิด: {user.get('birth_date')}\n"
                                 f"⏰ เวลาเกิด: {user.get('birth_time')} น.\n"
                                 f"📍 จังหวัดเกิด: {user.get('birth_province')}\n"
-                                f"🧭 สถานที่จร: {user.get('transit_province')}\n\n"
+                                f"🧭 สถานที่จร: {t_display}\n\n"
                                 f"แม่หมอผูกดวงและคำนวณลัคนาราศีให้เรียบร้อยแล้ว นี่คือสรุปดวงประจำวันของคุณครับ 👇✨"
                             )
                         push_line_message(user_id, [{"type": "text", "text": msg_text}, summary_flex], channel_access_token)

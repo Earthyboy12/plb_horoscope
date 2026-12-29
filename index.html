@@ -37,6 +37,7 @@
   <link rel="apple-touch-icon" href="/logo.jpg">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="siamsee-data.js"></script>
+  <script src="world-countries.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -474,22 +475,56 @@
         </div>
       </div>
 
-      <div class="pt-3 border-t border-pink-100 mb-4">
-        <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-[#5B4E6D] font-medium mb-2">
-          <input type="checkbox" id="checkSameLocation" onchange="toggleSameLocation(this.checked)" checked class="w-4 h-4 rounded text-pink-500 cursor-pointer">
-          <span>ปัจจุบันอยู่ที่จังหวัดเดียวกับจังหวัดเกิด</span>
-        </label>
+      <div class="pt-3 border-t border-pink-100 mb-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-[#5B4E6D] font-medium">
+            <input type="checkbox" id="checkSameLocation" onchange="toggleSameLocation(this.checked)" checked class="w-4 h-4 rounded text-pink-500 cursor-pointer">
+            <span>ปัจจุบันอยู่ที่จังหวัดเดียวกับจังหวัดเกิด</span>
+          </label>
+
+          <!-- Optional Separate Menu for Abroad Users -->
+          <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-full bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-xs font-bold text-[#1D4ED8] transition-all shadow-sm">
+            <input type="checkbox" id="checkTransitAbroad" onchange="toggleTransitAbroad(this.checked)" class="w-3.5 h-3.5 rounded text-sky-500 cursor-pointer">
+            <span>🌍 อยู่ต่างประเทศ (Optional)</span>
+          </label>
+        </div>
 
         <div id="transitLocationFields" class="hidden mt-2 bg-[#FFF9F5] border border-pink-100 rounded-2xl p-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-[#5B4E6D] mb-1">จังหวัดที่อยู่ปัจจุบัน (สถานที่จร)</label>
+              <label class="block text-xs font-semibold text-[#5B4E6D] mb-1">จังหวัดที่อยู่ปัจจุบัน (สถานที่จรในไทย)</label>
               <select id="selectTransitProvince" onchange="onTransitProvinceChange(this.value)" class="w-full border rounded-2xl px-3 py-2 text-sm outline-none"></select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-[#5B4E6D] mb-1">เขต / อำเภอปัจจุบัน</label>
               <select id="selectTransitDistrict" class="w-full border rounded-2xl px-3 py-2 text-sm outline-none"></select>
             </div>
+          </div>
+        </div>
+
+        <!-- Optional Separate Abroad Country Dropdown Menu -->
+        <div id="abroadTransitFields" class="hidden mt-2 bg-[#EFF6FF]/90 border-2 border-[#BFDBFE] rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-[#1E40AF] flex items-center gap-1.5">
+              <span>✈️</span>
+              <span>เมนูแยกสำหรับผู้พำนักต่างประเทศ (ดวงจรต่างประเทศ)</span>
+            </div>
+            <button type="button" onclick="toggleTransitAbroad(false)" class="text-[11px] font-semibold text-[#6B5B7B] hover:text-[#3D2C4E] underline">
+              🇹🇭 กลับไปเลือกในประเทศไทย
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#1E3A8A] mb-1">🔍 ค้นหาชื่อประเทศ (ไทย / English)</label>
+              <input type="text" id="searchTransitCountry" oninput="filterTransitCountryDropdown(this.value)" placeholder="พิมพ์เช่น ญี่ปุ่น, Japan, USA, UK..." class="w-full bg-white border border-[#BFDBFE] rounded-2xl px-3 py-2 text-sm outline-none focus:border-sky-400">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#1E3A8A] mb-1">🌍 เลือกประเทศที่อยู่ปัจจุบัน (ครบทุกประเทศ)</label>
+              <select id="selectTransitCountry" onchange="onTransitCountryChange(this.value)" class="w-full bg-white border border-[#BFDBFE] rounded-2xl px-3 py-2 text-sm outline-none focus:border-sky-400"></select>
+            </div>
+          </div>
+          <div id="transitCountryMeta" class="text-[11px] text-[#1E40AF] bg-white/85 border border-[#DBEAFE] rounded-xl px-3 py-1.5">
+            📍 พิกัดอ้างอิง: โตเกียว (Japan) • โซนเวลาท้องถิ่น UTC+9
           </div>
         </div>
       </div>
@@ -1645,6 +1680,7 @@
         district: "พระนคร",
         calcMethod: "suriyayatra",
         isSameLocation: true,
+        transitIsAbroad: false,
         transitProvince: "กรุงเทพมหานคร",
         transitDistrict: "พระนคร"
       },
@@ -1696,12 +1732,17 @@
           if (!parsed.transitProvince && parsed.transit_province) parsed.transitProvince = parsed.transit_province;
           if (!parsed.district && parsed.birth_district) parsed.district = parsed.birth_district;
           if (!parsed.transitDistrict && parsed.transit_district) parsed.transitDistrict = parsed.transit_district;
+          if (typeof parsed.transitIsAbroad === 'undefined' && typeof parsed.transit_is_abroad !== 'undefined') parsed.transitIsAbroad = Boolean(parsed.transit_is_abroad);
           if (!isValidDateString(parsed.birthDate)) delete parsed.birthDate;
           if (!isValidTimeString(parsed.birthTime)) delete parsed.birthTime;
           if (isInvalidWord(parsed.province)) delete parsed.province;
           if (isInvalidWord(parsed.transitProvince)) delete parsed.transitProvince;
           if (isInvalidWord(parsed.name)) delete parsed.name;
           state.birth = { ...state.birth, ...parsed };
+          if (window.isWorldCountry && window.isWorldCountry(state.birth.transitProvince)) {
+            state.birth.transitIsAbroad = true;
+            state.birth.isSameLocation = false;
+          }
         }
       }
     } catch(e) {}
@@ -1720,7 +1761,8 @@
       if (!isInvalidWord(qP)) state.birth.province = qP.trim();
       if (!isInvalidWord(qTp)) {
         state.birth.transitProvince = qTp.trim();
-        state.birth.isSameLocation = (state.birth.province === state.birth.transitProvince);
+        state.birth.transitIsAbroad = Boolean(window.isWorldCountry && window.isWorldCountry(state.birth.transitProvince));
+        state.birth.isSameLocation = (!state.birth.transitIsAbroad && state.birth.province === state.birth.transitProvince);
       }
       if (!isInvalidWord(qN)) state.birth.name = qN.trim();
 
@@ -1748,7 +1790,8 @@
               if (!isInvalidWord(p.birth_district)) state.birth.district = p.birth_district;
               if (!isInvalidWord(p.transit_province)) state.birth.transitProvince = p.transit_province;
               if (!isInvalidWord(p.transit_district)) state.birth.transitDistrict = p.transit_district;
-              state.birth.isSameLocation = (state.birth.province === state.birth.transitProvince);
+              state.birth.transitIsAbroad = Boolean(p.transit_is_abroad || (window.isWorldCountry && window.isWorldCountry(state.birth.transitProvince)));
+              state.birth.isSameLocation = (!state.birth.transitIsAbroad && state.birth.province === state.birth.transitProvince);
               localStorage.setItem('plb_horo_birth_v4', JSON.stringify(state.birth));
               if (typeof initInputs === 'function') initInputs();
               if (typeof loadHoroscope === 'function') loadHoroscope();
@@ -1957,6 +2000,10 @@
       provSelect.innerHTML = '';
       transitProvSelect.innerHTML = '';
 
+      const isAbroad = Boolean(state.birth.transitIsAbroad || (window.isWorldCountry && window.isWorldCountry(state.birth.transitProvince)));
+      state.birth.transitIsAbroad = isAbroad;
+      const isSame = !isAbroad && (state.birth.isSameLocation !== false);
+
       ALL_77_PROVINCES.forEach(p => {
         const opt1 = document.createElement('option');
         opt1.value = p;
@@ -1967,9 +2014,12 @@
         const opt2 = document.createElement('option');
         opt2.value = p;
         opt2.innerText = p;
-        if (p === (state.birth.transitProvince || state.birth.province || "กรุงเทพมหานคร")) opt2.selected = true;
+        const domTransitProv = isAbroad ? (state.birth.province || "กรุงเทพมหานคร") : (state.birth.transitProvince || state.birth.province || "กรุงเทพมหานคร");
+        if (p === domTransitProv) opt2.selected = true;
         transitProvSelect.appendChild(opt2);
       });
+
+      populateTransitCountries(isAbroad ? state.birth.transitProvince : "ญี่ปุ่น", '');
 
       document.getElementById('inputName').value = state.birth.name || "คุณดวงดี";
       document.getElementById('inputBirthDate').value = isValidDateString(state.birth.birthDate) ? state.birth.birthDate : "1995-05-15";
@@ -1977,12 +2027,96 @@
       document.getElementById('selectMethod').value = state.birth.calcMethod || "suriyayatra";
       document.getElementById('inputCustomDate').value = state.targetDate || getBangkokDateString();
       
-      const isSame = state.birth.isSameLocation !== false;
       document.getElementById('checkSameLocation').checked = isSame;
-      toggleSameLocation(isSame);
+      const abroadCheck = document.getElementById('checkTransitAbroad');
+      if (abroadCheck) abroadCheck.checked = isAbroad;
+
+      if (isAbroad) {
+        toggleTransitAbroad(true);
+      } else {
+        toggleSameLocation(isSame);
+      }
 
       populateDistricts(state.birth.province || "กรุงเทพมหานคร", state.birth.district || "พระนคร");
-      populateTransitDistricts(state.birth.transitProvince || state.birth.province || "กรุงเทพมหานคร", state.birth.transitDistrict || state.birth.district || "พระนคร");
+      const domTransitProv = isAbroad ? (state.birth.province || "กรุงเทพมหานคร") : (state.birth.transitProvince || state.birth.province || "กรุงเทพมหานคร");
+      const domTransitDist = isAbroad ? (state.birth.district || "พระนคร") : (state.birth.transitDistrict || state.birth.district || "พระนคร");
+      populateTransitDistricts(domTransitProv, domTransitDist);
+    }
+
+    function populateTransitCountries(selectedCountryTh, query) {
+      const select = document.getElementById('selectTransitCountry');
+      if (!select) return;
+      const countries = window.WORLD_COUNTRIES || [];
+      const q = (query || '').trim().toLowerCase();
+      const filtered = q
+        ? countries.filter(c =>
+            c.th.toLowerCase().includes(q) ||
+            c.en.toLowerCase().includes(q) ||
+            (c.capital && c.capital.toLowerCase().includes(q))
+          )
+        : countries;
+
+      select.innerHTML = '';
+      if (filtered.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = selectedCountryTh || 'ญี่ปุ่น';
+        opt.textContent = 'ไม่พบประเทศที่ค้นหา — ลองพิมพ์คำอื่นครับ';
+        select.appendChild(opt);
+        return;
+      }
+
+      const currentVal = selectedCountryTh || (filtered[0] && filtered[0].th) || 'ญี่ปุ่น';
+
+      if (!q) {
+        const popGroup = document.createElement('optgroup');
+        popGroup.label = '🌟 ประเทศยอดนิยมสำหรับคนไทย';
+        filtered.filter(c => c.popular).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === currentVal) opt.selected = true;
+          popGroup.appendChild(opt);
+        });
+        select.appendChild(popGroup);
+
+        const allGroup = document.createElement('optgroup');
+        allGroup.label = `🌍 ทุกประเทศทั่วโลก (${filtered.length} ประเทศ)`;
+        [...filtered].sort((a, b) => a.th.localeCompare(b.th, 'th')).forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === currentVal && !popGroup.querySelector('option[selected]')) opt.selected = true;
+          allGroup.appendChild(opt);
+        });
+        select.appendChild(allGroup);
+      } else {
+        filtered.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.th;
+          opt.textContent = `${c.flag} ${c.th} (${c.en}) • ${c.tzLabel}`;
+          if (c.th === currentVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      if (select.value !== currentVal && filtered.some(c => c.th === currentVal)) {
+        select.value = currentVal;
+      }
+      onTransitCountryChange(select.value);
+    }
+
+    function filterTransitCountryDropdown(query) {
+      const select = document.getElementById('selectTransitCountry');
+      const prev = select ? select.value : 'ญี่ปุ่น';
+      populateTransitCountries(prev, query);
+    }
+
+    function onTransitCountryChange(countryTh) {
+      const meta = document.getElementById('transitCountryMeta');
+      const c = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[countryTh]) || null;
+      if (meta && c) {
+        meta.textContent = `📍 พิกัดอ้างอิง: ${c.flag} ${c.th} — ${c.capital} (${c.en}) • โซนเวลาท้องถิ่น ${c.tzLabel}`;
+      }
     }
 
     function populateDistricts(province, selectedDistrict) {
@@ -2037,10 +2171,45 @@
 
     function toggleSameLocation(isSame) {
       const fields = document.getElementById('transitLocationFields');
+      const abroadFields = document.getElementById('abroadTransitFields');
+      const abroadCheck = document.getElementById('checkTransitAbroad');
       if (isSame) {
         fields.classList.add('hidden');
+        if (abroadFields) abroadFields.classList.add('hidden');
+        if (abroadCheck) abroadCheck.checked = false;
       } else {
-        fields.classList.remove('hidden');
+        if (abroadCheck && abroadCheck.checked) {
+          fields.classList.add('hidden');
+          if (abroadFields) abroadFields.classList.remove('hidden');
+        } else {
+          fields.classList.remove('hidden');
+          if (abroadFields) abroadFields.classList.add('hidden');
+        }
+      }
+    }
+
+    function toggleTransitAbroad(isAbroad) {
+      const sameCheck = document.getElementById('checkSameLocation');
+      const abroadCheck = document.getElementById('checkTransitAbroad');
+      const fields = document.getElementById('transitLocationFields');
+      const abroadFields = document.getElementById('abroadTransitFields');
+      if (abroadCheck) abroadCheck.checked = Boolean(isAbroad);
+
+      if (isAbroad) {
+        if (sameCheck) sameCheck.checked = false;
+        if (fields) fields.classList.add('hidden');
+        if (abroadFields) abroadFields.classList.remove('hidden');
+        const sel = document.getElementById('selectTransitCountry');
+        if (sel && sel.options.length === 0) {
+          populateTransitCountries('ญี่ปุ่น', '');
+        } else if (sel) {
+          onTransitCountryChange(sel.value);
+        }
+      } else {
+        if (abroadFields) abroadFields.classList.add('hidden');
+        if (sameCheck && !sameCheck.checked) {
+          if (fields) fields.classList.remove('hidden');
+        }
       }
     }
 
@@ -2057,6 +2226,7 @@
         district: "พระนคร",
         calcMethod: "suriyayatra",
         isSameLocation: true,
+        transitIsAbroad: false,
         transitProvince: "กรุงเทพมหานคร",
         transitDistrict: "พระนคร"
       };
@@ -2090,6 +2260,7 @@
           district: state.birth?.district || "พระนคร",
           calcMethod: state.birth?.calcMethod || "suriyayatra",
           isSameLocation: state.birth?.isSameLocation !== false,
+          transitIsAbroad: Boolean(state.birth?.transitIsAbroad || (window.isWorldCountry && window.isWorldCountry(state.birth?.transitProvince))),
           transitProvince: state.birth?.transitProvince || state.birth?.province || "กรุงเทพมหานคร",
           transitDistrict: state.birth?.transitDistrict || state.birth?.district || "พระนคร",
           targetDate: state.targetDate || getBangkokDateString(),
@@ -2204,13 +2375,17 @@
         heroLmtEl.innerText = isSuriyayatra ? `LMT เกิด: ${asc.lmtTime || '-'} น. (ตัด ${lmtOffsetStr} นาที)` : `พิกัดองศา: ${degStr}°`;
       }
       
-      const isSameLoc = tLoc.isSameLocation !== false;
+      const isSameLoc = tLoc.isSameLocation !== false && !tLoc.isAbroad;
       const heroTransitEl = document.getElementById('heroTransitBadge');
       if (heroTransitEl) {
         const transitLmtStr = typeof tLoc.lmtOffsetMinutes === 'number' ? tLoc.lmtOffsetMinutes.toFixed(1) : Number(tLoc.lmtOffsetMinutes || 18).toFixed(1);
-        heroTransitEl.innerText = isSameLoc 
-          ? `🧭 สถิตภูมิลำเนาเดิม (${tLoc.province})`
-          : `🧭 ปัจจุบัน: ${tLoc.province} (${tLoc.district || ''}) • LMT ตัด ${transitLmtStr} นาที`;
+        if (tLoc.isAbroad) {
+          heroTransitEl.innerText = `🌍 ต่างประเทศ: ${tLoc.countryFlag || ''} ${tLoc.province} (${tLoc.district || ''}) • ${tLoc.tzLabel || ''}`;
+        } else {
+          heroTransitEl.innerText = isSameLoc 
+            ? `🧭 สถิตภูมิลำเนาเดิม (${tLoc.province})`
+            : `🧭 ปัจจุบัน: ${tLoc.province} (${tLoc.district || ''}) • LMT ตัด ${transitLmtStr} นาที`;
+        }
       }
 
       const heroLocEl = document.getElementById('heroLocationBadge');
@@ -2220,7 +2395,8 @@
       
       const heroSunriseEl = document.getElementById('heroTransitSunriseBadge');
       if (heroSunriseEl) {
-        heroSunriseEl.innerText = `☀️ อาทิตย์อุทัยวันนี้ (${tLoc.province}): ${tLoc.sunriseTime || '06:00'} น. (ตก ${tLoc.sunsetTime || '18:00'} น.)`;
+        const tzSuffix = tLoc.isAbroad && tLoc.tzLabel ? ` [${tLoc.tzLabel}]` : '';
+        heroSunriseEl.innerText = `☀️ อาทิตย์อุทัยวันนี้ (${tLoc.countryFlag ? tLoc.countryFlag + ' ' : ''}${tLoc.province}): ${tLoc.sunriseTime || '06:00'} น. (ตก ${tLoc.sunsetTime || '18:00'} น.)${tzSuffix}`;
       }
       
       const heroTitleEl = document.getElementById('heroSummaryTitle');
@@ -2240,9 +2416,10 @@
       
       const activeUserEl = document.getElementById('activeUserBadge');
       if (activeUserEl) {
+        const tDisplay = tLoc.isAbroad ? `${tLoc.countryFlag || '🌍'} ${tLoc.province}` : tLoc.province;
         activeUserEl.innerText = isSameLoc
           ? `${info.name || 'ผู้ใช้'} • ลัคนาราศี${asc.signName} (${info.province || ''})`
-          : `${info.name || 'ผู้ใช้'} • ลัคนาราศี${asc.signName} (เกิด: ${info.province || ''} ➔ ปัจจุบัน: ${tLoc.province})`;
+          : `${info.name || 'ผู้ใช้'} • ลัคนาราศี${asc.signName} (เกิด: ${info.province || ''} ➔ ปัจจุบัน: ${tDisplay})`;
       }
 
       const chartAscEl = document.getElementById('chartAscSignBadge');
@@ -5017,9 +5194,16 @@
       state.birth.district = document.getElementById('selectDistrict').value;
       state.birth.calcMethod = document.getElementById('selectMethod').value;
       
-      const isSame = document.getElementById('checkSameLocation').checked;
+      const isAbroad = Boolean(document.getElementById('checkTransitAbroad')?.checked);
+      const isSame = !isAbroad && document.getElementById('checkSameLocation').checked;
       state.birth.isSameLocation = isSame;
-      if (isSame) {
+      state.birth.transitIsAbroad = isAbroad;
+      if (isAbroad) {
+        const cTh = document.getElementById('selectTransitCountry')?.value || 'ญี่ปุ่น';
+        const cInfo = (window.WORLD_COUNTRY_MAP && window.WORLD_COUNTRY_MAP[cTh]) || null;
+        state.birth.transitProvince = cTh;
+        state.birth.transitDistrict = cInfo ? `${cInfo.capital} (${cInfo.en})` : cTh;
+      } else if (isSame) {
         state.birth.transitProvince = state.birth.province;
         state.birth.transitDistrict = state.birth.district;
       } else {
@@ -5045,7 +5229,8 @@
               birth_district: state.birth.district,
               calc_method: state.birth.calcMethod,
               transit_province: state.birth.transitProvince,
-              transit_district: state.birth.transitDistrict
+              transit_district: state.birth.transitDistrict,
+              transit_is_abroad: Boolean(state.birth.transitIsAbroad)
             })
           }).catch(() => {});
         }

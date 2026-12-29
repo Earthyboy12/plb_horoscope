@@ -19,6 +19,7 @@ import datetime
 
 try:
     from thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT, BANGKOK_DISTRICTS
+    from world_countries import resolve_country, format_tz_label
     from user_store import get_user, save_user, update_transit_location, record_user_check, delete_user
     from line_flex_builder import (
         build_welcome_flex,
@@ -46,6 +47,7 @@ try:
     )
 except ImportError:
     from api.thai_astrology import get_horoscope, compute_28day_forecast, compute_synastry, compute_wedding_muhurta, PROVINCES_DICT, BANGKOK_DISTRICTS
+    from api.world_countries import resolve_country, format_tz_label
     from api.user_store import get_user, save_user, update_transit_location, record_user_check, delete_user
     from api.line_flex_builder import (
         build_welcome_flex,
@@ -176,34 +178,47 @@ def parse_birth_info_from_text(text: str):
                 if tokens:
                     dist = tokens[0]
 
-    # 3. Parse transit province & district
+    # 3. Parse transit province & district (supports both 77 Thai provinces & worldwide countries)
     t_prov = prov
     t_dist = dist
+    t_is_abroad = False
     if transit_part:
-        if "กทม" in transit_part or "กรุงเทพ" in transit_part:
+        transit_clean = re.sub(r'\b(?:cc|st|xp|lvl|ld)[=:]\S+', '', transit_part, flags=re.IGNORECASE).strip()
+        matched_thai_transit = False
+        if "กทม" in transit_clean or "กรุงเทพ" in transit_clean:
             t_prov = "กรุงเทพมหานคร"
+            matched_thai_transit = True
         else:
             for p in sorted_provinces:
-                if p in transit_part:
+                if p in transit_clean:
                     t_prov = p
+                    matched_thai_transit = True
                     break
-        t_dist = "พระนคร" if t_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{t_prov}"
-        if t_prov == "กรุงเทพมหานคร":
-            for bd in BANGKOK_DISTRICTS.keys():
-                if bd in transit_part:
-                    t_dist = bd
-                    break
-        else:
-            m_td = re.search(r'(?:อำเภอ|อ\.)([ก-๙]+)', transit_part)
-            if m_td:
-                t_dist = f"อำเภอ{m_td.group(1)}"
+
+        if matched_thai_transit:
+            t_dist = "พระนคร" if t_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{t_prov}"
+            if t_prov == "กรุงเทพมหานคร":
+                for bd in BANGKOK_DISTRICTS.keys():
+                    if bd in transit_clean:
+                        t_dist = bd
+                        break
             else:
-                idx = transit_part.find(t_prov)
-                if idx != -1:
-                    after = transit_part[idx + len(t_prov):].strip()
-                    tokens = [w for w in re.split(r'\s+', after) if w and not re.match(r'^[\d:.-]', w) and '=' not in w]
-                    if tokens:
-                        t_dist = tokens[0]
+                m_td = re.search(r'(?:อำเภอ|อ\.)([ก-๙]+)', transit_clean)
+                if m_td:
+                    t_dist = f"อำเภอ{m_td.group(1)}"
+                else:
+                    idx = transit_clean.find(t_prov)
+                    if idx != -1:
+                        after = transit_clean[idx + len(t_prov):].strip()
+                        tokens = [w for w in re.split(r'\s+', after) if w and not re.match(r'^[\d:.-]', w) and '=' not in w]
+                        if tokens:
+                            t_dist = tokens[0]
+        else:
+            matched_c = resolve_country(transit_clean)
+            if matched_c:
+                t_prov = matched_c["th"]
+                t_dist = f"{matched_c['capital']} ({matched_c['en']})"
+                t_is_abroad = True
     
     cc = 0
     m_cc = re.search(r'\bcc[=:]\s*(\d+)\b', cleaned, re.IGNORECASE)
@@ -233,6 +248,7 @@ def parse_birth_info_from_text(text: str):
         "birth_district": dist,
         "transit_province": t_prov,
         "transit_district": t_dist,
+        "transit_is_abroad": t_is_abroad,
         "calc_method": "suriyayatra",
         "registered": True
     }
@@ -506,7 +522,8 @@ def compute_user_horoscope(user: dict, target_date: str = "") -> dict:
         "province": birth_prov,
         "district": birth_dist,
         "calcMethod": user.get("calc_method") or "suriyayatra",
-        "isSameLocation": is_same,
+        "isSameLocation": is_same and not bool(user.get("transit_is_abroad")),
+        "transitIsAbroad": bool(user.get("transit_is_abroad")),
         "transitProvince": transit_prov,
         "transitDistrict": transit_dist,
         "name": user.get("name") or "ผู้ใช้"
@@ -798,7 +815,32 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
             ])
             return
 
-        # Check Transit Location Change command e.g. "จร เชียงใหม่" หรือ "เปลี่ยนสถานที่จร"
+        # Optional Abroad Transit Menu shortcut ("จร ต่างประเทศ" / "อยู่ต่างประเทศ")
+        if text.strip() in ("จร ต่างประเทศ", "เปลี่ยนที่จร ต่างประเทศ", "อยู่ต่างประเทศ", "สถานที่จรต่างประเทศ", "ต่างประเทศ"):
+            reply([{
+                "type": "text",
+                "text": (
+                    "🌍 เมนูเลือกสถานที่จรต่างประเทศ (Optional)\n\n"
+                    "สำหรับผู้ที่พำนักหรือเดินทางอยู่ต่างประเทศ สามารถแตะเลือกประเทศยอดนิยมด้านล่าง "
+                    "หรือพิมพ์ 'จร ตามด้วยชื่อประเทศ' ได้เลยครับ (เช่น 'จร ญี่ปุ่น', 'จร อเมริกา', 'จร อังกฤษ', 'จร Australia')\n\n"
+                    "หากต้องการเลือกจาก Dropdown ครบทั้ง 198 ประเทศทั่วโลก แตะปุ่ม '🌍 เลือกครบทุกประเทศ' ด้านล่างครับ 👇"
+                ),
+                "quickReply": {
+                    "items": [
+                        {"type": "action", "action": {"type": "uri", "label": "🌍 เลือกครบทุกประเทศ", "uri": f"{liff_url}#transit-abroad"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇯🇵 ญี่ปุ่น", "text": "จร ญี่ปุ่น"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇰🇷 เกาหลีใต้", "text": "จร เกาหลีใต้"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇺🇸 สหรัฐอเมริกา", "text": "จร สหรัฐอเมริกา"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇬🇧 สหราชอาณาจักร", "text": "จร สหราชอาณาจักร"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇦🇺 ออสเตรเลีย", "text": "จร ออสเตรเลีย"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇸🇬 สิงคโปร์", "text": "จร สิงคโปร์"}},
+                        {"type": "action", "action": {"type": "message", "label": "🇹🇭 กลับเลือกในไทย", "text": "เปลี่ยนที่จร"}}
+                    ]
+                }
+            }])
+            return
+
+        # Check Transit Location Change command e.g. "จร เชียงใหม่", "จร ญี่ปุ่น", "จร Japan"
         if text.startswith("จร ") or text.startswith("เปลี่ยนที่จร "):
             parts = text.split(maxsplit=1)
             target_prov = parts[1].strip() if len(parts) > 1 else ""
@@ -810,15 +852,23 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
             target_prov = re.sub(r'\b(?:cc|st|ld)[=:]\S+', '', target_prov).strip()
             
             matched_prov = None
+            matched_country = None
             for p in PROVINCES_DICT.keys():
                 if target_prov in p or p in target_prov:
                     matched_prov = p
                     break
+            if not matched_prov:
+                matched_country = resolve_country(target_prov)
+                if matched_country:
+                    matched_prov = matched_country["th"]
             
             if matched_prov:
+                matched_dist = f"{matched_country['capital']} ({matched_country['en']})" if matched_country else ""
                 if not user:
                     user = save_user(user_id, {
                         "transit_province": matched_prov,
+                        "transit_district": matched_dist,
+                        "transit_is_abroad": bool(matched_country),
                         "check_count": incoming_cc,
                         "streak": incoming_st
                     })
@@ -827,15 +877,23 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
                         user["check_count"] = incoming_cc
                     if incoming_st > user.get("streak", 1):
                         user["streak"] = incoming_st
-                    user = update_transit_location(user_id, matched_prov)
+                    user = update_transit_location(user_id, matched_prov, matched_dist)
                 
                 # Compute updated horoscope
                 horoscope = compute_user_horoscope(user)
                 summary_flex = build_daily_summary_flex(user, horoscope, liff_url, web_url)
+                if matched_country:
+                    tz_lbl = format_tz_label(matched_country["tz"])
+                    confirm_msg = (
+                        f"✅ อัปเดตสถานที่จร (ต่างประเทศ) เป็น: {matched_country['flag']} {matched_country['th']} ({matched_country['en']}) เรียบร้อยแล้วครับ! 🌍\n"
+                        f"(คำนวณรุ่งอรุณตามพิกัด {matched_country['capital']} • เวลาท้องถิ่น {tz_lbl} ทันที ✨)"
+                    )
+                else:
+                    confirm_msg = f"✅ อัปเดตสถานที่จรเป็น: {matched_prov} เรียบร้อยแล้วครับ! 📍 (คำนวณรุ่งอรุณและ LMT ณ {matched_prov} ทันที)"
                 reply([
                     {
                         "type": "text",
-                        "text": f"✅ อัปเดตสถานที่จรเป็น: {matched_prov} เรียบร้อยแล้วครับ! 📍 (คำนวณรุ่งอรุณและ LMT ณ {matched_prov} ทันที)"
+                        "text": confirm_msg
                     },
                     summary_flex
                 ])
@@ -843,16 +901,22 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
             else:
                 reply([{
                     "type": "text",
-                    "text": f"⚠️ ไม่พบจังหวัด '{target_prov}' กรุณาระบุชื่อจังหวัดในประเทศไทย เช่น 'จร เชียงใหม่' หรือ 'จร ภูเก็ต' ครับ"
+                    "text": f"⚠️ ไม่พบจังหวัดหรือประเทศ '{target_prov}' กรุณาระบุชื่อจังหวัดในไทย (เช่น 'จร เชียงใหม่') หรือชื่อประเทศ (เช่น 'จร ญี่ปุ่น', 'จร UK') หรือกดเลือกจาก Dropdown ด้านล่างครับ",
+                    "quickReply": {
+                        "items": [
+                            {"type": "action", "action": {"type": "uri", "label": "🌍 เลือกทุกประเทศ", "uri": f"{liff_url}#transit-abroad"}},
+                            {"type": "action", "action": {"type": "uri", "label": "🇹🇭 เลือกจังหวัดไทย", "uri": f"{liff_url}#transit"}}
+                        ]
+                    }
                 }])
                 return
 
         # Check transit menu request
         if any(k in text for k in ["เปลี่ยนสถานที่จร", "สถานที่จร", "เปลี่ยนที่จร"]):
-            # Quick reply with top provinces + LIFF button
+            # Quick reply with top provinces + Optional Abroad menu + LIFF button
             reply([{
                 "type": "text",
-                "text": "📍 คุณสามารถเลือกจังหวัดจรปัจจุบัน หรือพิมพ์บอกแม่หมอได้เลย เช่น 'จร เชียงใหม่', 'จร ภูเก็ต' หรือแตะเลือกด้านล่างได้เลยครับ 👇",
+                "text": "📍 คุณสามารถเลือกจังหวัดจรปัจจุบัน หรือพิมพ์บอกแม่หมอได้เลย เช่น 'จร เชียงใหม่', 'จร ภูเก็ต'\n\n(สำหรับคนอยู่ต่างประเทศ สามารถแตะปุ่ม '🌍 อยู่ต่างประเทศ' ด้านล่างเพื่อเลือกได้ครบทุกประเทศครับ 👇)",
                 "quickReply": {
                     "items": [
                         {"type": "action", "action": {"type": "message", "label": "📍 กรุงเทพมหานคร", "text": "จร กรุงเทพมหานคร"}},
@@ -860,7 +924,8 @@ def handle_line_event(event: dict, channel_access_token: str, liff_id: str, web_
                         {"type": "action", "action": {"type": "message", "label": "📍 ภูเก็ต", "text": "จร ภูเก็ต"}},
                         {"type": "action", "action": {"type": "message", "label": "📍 ขอนแก่น", "text": "จร ขอนแก่น"}},
                         {"type": "action", "action": {"type": "message", "label": "📍 ชลบุรี", "text": "จร ชลบุรี"}},
-                        {"type": "action", "action": {"type": "uri", "label": "🗺️ เลือกเขต/อำเภอละเอียด", "uri": f"{liff_url}#transit"}}
+                        {"type": "action", "action": {"type": "message", "label": "🌍 อยู่ต่างประเทศ", "text": "จร ต่างประเทศ"}},
+                        {"type": "action", "action": {"type": "uri", "label": "🗺️ เลือกเขต/อำเภอ", "uri": f"{liff_url}#transit"}}
                     ]
                 }
             }])

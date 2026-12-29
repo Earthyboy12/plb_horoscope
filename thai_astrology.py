@@ -3,6 +3,10 @@ import math
 import datetime
 import re
 from detailed_forecast import synthesize_detailed_categories, synthesize_detailed_lucky
+try:
+    from world_countries import WORLD_COUNTRIES, COUNTRIES_BY_TH, resolve_country, format_tz_label
+except ImportError:
+    from api.world_countries import WORLD_COUNTRIES, COUNTRIES_BY_TH, resolve_country, format_tz_label
 
 DEG2RAD = math.pi / 180.0
 RAD2DEG = 180.0 / math.pi
@@ -325,15 +329,21 @@ def calculate_planets(jd):
     return result
 
 # 1. การคำนวณลัคนาแบบอันโตนาทีสามัญ (สุริยยาตร์ สมผุสอาทิตย์อุทัย + ตัดเวลาท้องถิ่น LMT) -> มาตรฐานโหราศาสตร์ไทย
-def calculate_ascendant_antona(year, month, day, hour, minute, lng):
-    # LMT offset from standard meridian 105E (1 deg = 4 minutes)
-    lmt_offset = (105.0 - lng) * 4.0
+def calculate_ascendant_antona(year, month, day, hour, minute, lng, tz_offset=7.0):
+    # LMT offset from local standard meridian (15 deg per UTC hour; Thailand = 105E, 1 deg = 4 minutes)
+    std_meridian = float(tz_offset) * 15.0
+    lmt_offset = (std_meridian - lng) * 4.0
     total_min = hour * 60.0 + minute - lmt_offset
-    if total_min < 0:
+    while total_min < 0:
         total_min += 1440.0
+    total_min = total_min % 1440.0
 
-    # Sun position at sunrise (06:00 LMT)
-    jd_sun = date_to_julian_day(year, month, day, 6 - 7, 0)
+    # Sun position at sunrise (06:00 local standard time -> UTC)
+    sun_dt_utc = datetime.datetime(year, month, day, 6, 0) - datetime.timedelta(hours=float(tz_offset))
+    jd_sun = date_to_julian_day(
+        sun_dt_utc.year, sun_dt_utc.month, sun_dt_utc.day,
+        sun_dt_utc.hour, sun_dt_utc.minute
+    )
     planets = calculate_planets(jd_sun)
     sun = next(p for p in planets if p['id'] == 1)
 
@@ -411,17 +421,35 @@ def calculate_ascendant_nirayana(jd, lat, lng):
     }
 
 def resolve_coordinates(prov_name, district_name=""):
-    prov_data = PROVINCES_DICT.get(prov_name, PROVINCES_DICT["กรุงเทพมหานคร"])
-    districts = prov_data.get("districts", {})
-    if district_name and district_name in districts:
-        coords = districts[district_name]
-    else:
-        coords = {"lat": prov_data["lat"], "lng": prov_data["lng"]}
+    if prov_name in PROVINCES_DICT:
+        prov_data = PROVINCES_DICT[prov_name]
+        districts = prov_data.get("districts", {})
+        if district_name and district_name in districts:
+            d_coords = districts[district_name]
+            coords = {"lat": d_coords["lat"], "lng": d_coords["lng"], "tz": 7.0, "is_abroad": False}
+        else:
+            coords = {"lat": prov_data["lat"], "lng": prov_data["lng"], "tz": 7.0, "is_abroad": False}
+        return coords, prov_data
+
+    country = resolve_country(prov_name)
+    if country:
+        coords = {
+            "lat": country["lat"],
+            "lng": country["lng"],
+            "tz": float(country.get("tz", 0.0)),
+            "is_abroad": True,
+            "country": country
+        }
+        return coords, country
+
+    prov_data = PROVINCES_DICT["กรุงเทพมหานคร"]
+    coords = {"lat": prov_data["lat"], "lng": prov_data["lng"], "tz": 7.0, "is_abroad": False}
     return coords, prov_data
 
-def calculate_local_solar_times(year, month, day, lat, lng):
+def calculate_local_solar_times(year, month, day, lat, lng, tz_offset=7.0):
     """
-    Calculates precise local sunrise, sunset, and solar noon in Thai Standard Time (UTC+7).
+    Calculates precise local sunrise, sunset, and solar noon in local standard time
+    (defaults to Thai Standard Time UTC+7 / 105°E meridian).
     """
     dt = datetime.date(year, month, day)
     day_of_year = dt.timetuple().tm_yday
@@ -435,7 +463,8 @@ def calculate_local_solar_times(year, month, day, lat, lng):
     cos_ha = max(-1.0, min(1.0, cos_ha))
     ha_deg = math.degrees(math.acos(cos_ha))
     
-    solar_noon_min = 720.0 + 4.0 * (105.0 - lng) - eqtime
+    std_meridian = float(tz_offset) * 15.0
+    solar_noon_min = 720.0 + 4.0 * (std_meridian - lng) - eqtime
     sunrise_min = solar_noon_min - ha_deg * 4.0
     sunset_min = solar_noon_min + ha_deg * 4.0
     
@@ -462,7 +491,8 @@ def calculate_transit_horizon(ty, tm, td, transit_coords, natal_asc_sign):
     """
     Calculates rising sign at local transit location and its astrological relationship with natal ascendant.
     """
-    transit_asc = calculate_ascendant_antona(ty, tm, td, 6, 0, transit_coords["lng"])
+    tz_offset = float(transit_coords.get("tz", 7.0))
+    transit_asc = calculate_ascendant_antona(ty, tm, td, 6, 0, transit_coords["lng"], tz_offset=tz_offset)
     diff = (transit_asc["signId"] - natal_asc_sign + 12) % 12
     house_relation = BHAVAS_LIST[diff]
     
@@ -618,23 +648,42 @@ def get_horoscope(birth_dict, target_date_str=""):
     moon_house_id = moon_tp.get("houseId", 1)
     moon_house_name = moon_tp.get("houseName", "ตนุ")
 
-    # Transit location resolution & solar times
+    # Transit location resolution & solar times (supports both 77 Thai provinces and worldwide countries)
     is_same_location = birth_dict.get("isSameLocation", True)
     if isinstance(is_same_location, str):
         is_same_location = is_same_location.lower() in ("true", "1", "yes")
 
-    if is_same_location:
+    transit_is_abroad_flag = birth_dict.get("transitIsAbroad", birth_dict.get("transit_is_abroad", False))
+    if isinstance(transit_is_abroad_flag, str):
+        transit_is_abroad_flag = transit_is_abroad_flag.lower() in ("true", "1", "yes")
+
+    explicit_country = birth_dict.get("transitCountry") or birth_dict.get("transit_country") or ""
+    if transit_is_abroad_flag and explicit_country:
+        is_same_location = False
+        transit_prov_name = explicit_country
+        transit_district_name = ""
+    elif is_same_location:
         transit_prov_name = prov_name
         transit_district_name = district_name
     else:
-        transit_prov_name = birth_dict.get("transitProvince", prov_name)
-        transit_district_name = birth_dict.get("transitDistrict", "")
+        transit_prov_name = birth_dict.get("transitProvince") or birth_dict.get("transit_province") or prov_name
+        transit_district_name = birth_dict.get("transitDistrict") or birth_dict.get("transit_district") or ""
 
     transit_coords, _ = resolve_coordinates(transit_prov_name, transit_district_name)
-    transit_lmt_offset = (105.0 - transit_coords["lng"]) * 4.0
+    transit_is_abroad = bool(transit_coords.get("is_abroad", False))
+    transit_tz = float(transit_coords.get("tz", 7.0))
+    transit_tz_label = format_tz_label(transit_tz)
+    transit_country_info = transit_coords.get("country") or {}
+    if transit_is_abroad and transit_country_info:
+        is_same_location = False
+        transit_prov_name = transit_country_info["th"]
+        if not transit_district_name or transit_district_name.startswith("อำเภอเมือง"):
+            transit_district_name = f"{transit_country_info['capital']} ({transit_country_info['en']})"
 
-    # Local solar times (sunrise, sunset, solar noon) at transit location
-    solar_times = calculate_local_solar_times(ty, tm, td, transit_coords["lat"], transit_coords["lng"])
+    transit_lmt_offset = (transit_tz * 15.0 - transit_coords["lng"]) * 4.0
+
+    # Local solar times (sunrise, sunset, solar noon) at transit location (local standard time)
+    solar_times = calculate_local_solar_times(ty, tm, td, transit_coords["lat"], transit_coords["lng"], tz_offset=transit_tz)
     
     # Calculate Transit Horizon (Rising sign at transit location and aspect to natal ascendant)
     transit_horizon = calculate_transit_horizon(ty, tm, td, transit_coords, asc_sign)
@@ -657,7 +706,11 @@ def get_horoscope(birth_dict, target_date_str=""):
     )
 
     # Add transit location specific highlight to overall category
-    if not is_same_location:
+    if transit_is_abroad and transit_country_info:
+        categories["overall"]["highlights"].append(
+            f"สถานที่จร (ต่างประเทศ): {transit_country_info.get('flag', '🌍')} {transit_prov_name} ({transit_district_name}) อาทิตย์อุทัย {solar_times['sunriseStr']} น. เวลาท้องถิ่น ({transit_tz_label})"
+        )
+    elif not is_same_location:
         categories["overall"]["highlights"].append(
             f"สถานที่จร (ปัจจุบัน): {transit_prov_name} ({transit_district_name or 'อำเภอเมือง'}) อาทิตย์อุทัย {solar_times['sunriseStr']} น. (LMT ปัจจุบัน: ตัด {transit_lmt_offset:.1f} นาที)"
         )
@@ -665,6 +718,12 @@ def get_horoscope(birth_dict, target_date_str=""):
         categories["overall"]["highlights"].append(
             f"สถานที่จร: สถิต ณ ภูมิลำเนาเกิด (อาทิตย์อุทัย {solar_times['sunriseStr']} น. / อัสดง {solar_times['sunsetStr']} น.)"
         )
+
+    final_transit_district = (
+        transit_district_name
+        if transit_district_name
+        else ("พระนคร" if transit_prov_name == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_prov_name}")
+    )
 
     return {
         "date": target_date_str,
@@ -684,8 +743,13 @@ def get_horoscope(birth_dict, target_date_str=""):
         },
         "transitLocation": {
             "isSameLocation": is_same_location,
+            "isAbroad": transit_is_abroad,
             "province": transit_prov_name,
-            "district": transit_district_name or ("พระนคร" if transit_prov_name == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_prov_name}"),
+            "district": final_transit_district,
+            "countryEn": transit_country_info.get("en", ""),
+            "countryFlag": transit_country_info.get("flag", ""),
+            "tzOffset": transit_tz,
+            "tzLabel": transit_tz_label,
             "latitude": transit_coords["lat"],
             "longitude": transit_coords["lng"],
             "lmtOffsetMinutes": round(transit_lmt_offset, 2),

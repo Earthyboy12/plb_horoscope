@@ -25,6 +25,14 @@ try:
 except ImportError:
     _redis_pkg = None
 
+try:
+    from world_countries import resolve_country as _resolve_country
+except ImportError:
+    try:
+        from api.world_countries import resolve_country as _resolve_country
+    except ImportError:
+        _resolve_country = lambda q: None
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TMP_USERS_FILE = os.path.join(tempfile.gettempdir(), "line_users.json")
 LOCAL_USERS_FILE = os.path.join(BASE_DIR, "line_users.json")
@@ -500,16 +508,30 @@ def save_user(line_user_id: str, data: dict):
     transit_prov = (
         data.get("transit_province")
         or data.get("transitProvince")
+        or data.get("transit_country")
+        or data.get("transitCountry")
         or data.get("tp")
         or existing.get("transit_province")
         or birth_prov
     )
-    transit_dist = (
+    matched_country = _resolve_country(transit_prov)
+    transit_is_abroad = bool(matched_country)
+    if matched_country:
+        transit_prov = matched_country["th"]
+        default_transit_dist = f"{matched_country['capital']} ({matched_country['en']})"
+    else:
+        default_transit_dist = "พระนคร" if transit_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_prov}"
+
+    raw_transit_dist = (
         data.get("transit_district")
         or data.get("transitDistrict")
-        or existing.get("transit_district")
-        or ("พระนคร" if transit_prov == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_prov}")
+        or ("" if transit_is_abroad else existing.get("transit_district"))
+        or default_transit_dist
     )
+    if transit_is_abroad and (not raw_transit_dist or str(raw_transit_dist).startswith("อำเภอเมือง")):
+        transit_dist = default_transit_dist
+    else:
+        transit_dist = raw_transit_dist
 
     updated_profile = {
         "line_user_id": line_user_id,
@@ -521,6 +543,7 @@ def save_user(line_user_id: str, data: dict):
         "calc_method": data.get("calc_method") or data.get("calcMethod") or existing.get("calc_method", "suriyayatra"),
         "transit_province": transit_prov,
         "transit_district": transit_dist,
+        "transit_is_abroad": transit_is_abroad,
         "registered": True,
         "check_count": final_cc if final_cc > 0 else 1,
         "streak": final_st,
@@ -621,17 +644,30 @@ def record_user_check(line_user_id: str, daily_score: int = 80):
 
 
 def update_transit_location(line_user_id: str, transit_province: str, transit_district: str = ""):
-    """Update current transit location for the user and persist to Redis."""
+    """Update current transit location (Thai province or worldwide country) and persist to Redis."""
+    matched_country = _resolve_country(transit_province)
+    is_abroad = bool(matched_country)
+    if matched_country:
+        transit_province = matched_country["th"]
+        default_dist = f"{matched_country['capital']} ({matched_country['en']})"
+        if not transit_district or str(transit_district).startswith("อำเภอเมือง"):
+            transit_district = default_dist
+    else:
+        default_dist = "พระนคร" if transit_province == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_province}"
+        transit_district = transit_district or default_dist
+
     user = get_user(line_user_id, force_remote=True)
     if not user:
         return save_user(line_user_id, {
             "transit_province": transit_province,
-            "transit_district": transit_district
+            "transit_district": transit_district,
+            "transit_is_abroad": is_abroad
         })
     
     now = datetime.datetime.now().isoformat()
     user["transit_province"] = transit_province
-    user["transit_district"] = transit_district or ("พระนคร" if transit_province == "กรุงเทพมหานคร" else f"อำเภอเมือง{transit_province}")
+    user["transit_district"] = transit_district
+    user["transit_is_abroad"] = is_abroad
     user["updated_at"] = now
     
     _USER_CACHE[line_user_id] = user
